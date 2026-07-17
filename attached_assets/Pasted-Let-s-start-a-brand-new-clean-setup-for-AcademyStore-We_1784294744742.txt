@@ -1,0 +1,32 @@
+Let's start a brand new, clean setup for "AcademyStore". We want to build a premium, mobile-first academic store. 
+
+For Step 1, ONLY build the Welcome, Language Selection, and Onboarding Registration flow inside a beautiful mobile frame. Do not build the main shop yet.
+
+Follow these strict design and structural guidelines:
+
+1. Premium Mobile Shell (The Container):
+   - Center the entire application on the screen inside an elegant mobile preview container (max-width: 420px, high rounded corners like an iPhone, and soft background shadows).
+   - The background outside this mobile frame should be a very soft, aesthetic light-gray.
+
+2. Typography & Colors:
+   - Use "Vazirmatn" or "Noto Sans Arabic" from Google Fonts for flawless rendering of Kurdish (RTL), Arabic (RTL), and English. Text must look perfectly aligned and highly professional.
+   - Theme Colors: Deep Royal Blue (Primary) and Premium Medical Teal/Cyan (Accent).
+
+3. Screen 1: Splash & Language Selection:
+   - Show a beautiful blue academic icon/logo.
+   - Text: "Welcome to AcademiStore" in English, Kurdish (بەخێربێیت بۆ ئەکادیمی ستۆر), and Arabic (أهلاً بك في أكاديمي ستور).
+   - Three modern pill-shaped buttons: [English] [کوردی] [العربية].
+   - Clicking a language must instantly change the UI language, set the text direction (RTL for Kurdish/Arabic, LTR for English), and smoothly animate to the next screen.
+
+4. Screen 2: Premium Registration Form:
+   - A multi-step modern form inside the mobile frame asking for:
+     * Full Name (ناو)
+     * Phone Number (ژمارەی مۆبایل)
+     * Department Dropdown (بەشی خوێندن): Dentistry, Civil Engineering, Architecture, Pharmacy, General Medicine.
+     * Academic Year/Stage Dropdown (قۆناغ): Stage 1 to Stage 5.
+     * Student ID Upload Card: A highly styled dashed upload box with a cute icon saying "Upload Student ID / بەرزکردنەوەی باجی زانکۆ" with helper text: "Verify your student ID for a lifetime 5% discount!".
+   - Action Buttons:
+     * [ Register / تۆمارکردن ] -> A prominent Medical Teal button.
+     * [ Skip for Now / تێپەڕاندن ] -> A clean text button at the bottom for quick browsing.
+
+Please build this absolute masterpiece of a welcome and registration flow first. Keep the code clean and highly structured
