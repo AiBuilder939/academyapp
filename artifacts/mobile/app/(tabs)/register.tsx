@@ -167,19 +167,27 @@ export default function RegisterScreen() {
 
   const departments: PickerItem[] = [
     { label: t('dentistry'), value: 'dentistry' },
-    { label: t('civil'), value: 'civil' },
     { label: t('architecture'), value: 'architecture' },
-    { label: t('pharmacy'), value: 'pharmacy' },
-    { label: t('medicine'), value: 'medicine' },
+    { label: t('civil'), value: 'civil' },
   ];
 
-  const stages: PickerItem[] = [
+  // Reset stage if it falls outside the allowed count for the new department
+  const handleDepartmentChange = (val: string) => {
+    const newCount = val === 'dentistry' ? 5 : 4;
+    if (stage === 'stage5' && newCount < 5) setStage('');
+    setDepartment(val);
+  };
+
+  // Dentistry → 5 stages; Architecture / Civil → 4 stages
+  const stageCount = department === 'dentistry' ? 5 : department === '' ? 5 : 4;
+  const allStages: PickerItem[] = [
     { label: t('stage1'), value: 'stage1' },
     { label: t('stage2'), value: 'stage2' },
     { label: t('stage3'), value: 'stage3' },
     { label: t('stage4'), value: 'stage4' },
     { label: t('stage5'), value: 'stage5' },
   ];
+  const stages = allStages.slice(0, stageCount);
 
   const handleBack = () => {
     Animated.timing(screenFade, {
@@ -252,24 +260,6 @@ export default function RegisterScreen() {
             >
               {t('createAccount')}
             </Text>
-            <Text
-              style={[
-                styles.headerSubtitle,
-                {
-                  textAlign,
-                  fontFamily: font400,
-                  lineHeight: isRTL ? 26 : 20,
-                  writingDirection: writingDir,
-                },
-              ]}
-            >
-              {t('joinAcademy')}
-            </Text>
-          </View>
-
-          {/* Step badge */}
-          <View style={styles.stepBadge}>
-            <Text style={styles.stepText}>1 / 1</Text>
           </View>
         </View>
       </LinearGradient>
@@ -364,7 +354,7 @@ export default function RegisterScreen() {
                 value={department}
                 placeholder={t('selectDepartment')}
                 items={departments}
-                onSelect={setDepartment}
+                onSelect={handleDepartmentChange}
                 isRTL={isRTL}
               />
             </View>
