@@ -22,6 +22,26 @@ import colors from '@/constants/colors';
 
 type PickerItem = { label: string; value: string };
 
+// Returns the right font family for RTL (Kurdish/Arabic) vs Latin
+function useRTLFont(isRTL: boolean, weight: '400' | '500' | '600' | '700' = '400') {
+  if (!isRTL) {
+    const map = {
+      '400': 'Inter_400Regular',
+      '500': 'Inter_500Medium',
+      '600': 'Inter_600SemiBold',
+      '700': 'Inter_700Bold',
+    };
+    return map[weight];
+  }
+  const map = {
+    '400': 'Vazirmatn_400Regular',
+    '500': 'Vazirmatn_500Medium',
+    '600': 'Vazirmatn_600SemiBold',
+    '700': 'Vazirmatn_700Bold',
+  };
+  return map[weight];
+}
+
 function CustomPicker({
   value,
   placeholder,
@@ -37,6 +57,8 @@ function CustomPicker({
 }) {
   const [visible, setVisible] = useState(false);
   const selected = items.find((i) => i.value === value);
+  const textFont = useRTLFont(isRTL, '400');
+  const boldFont = useRTLFont(isRTL, '600');
 
   return (
     <>
@@ -49,7 +71,12 @@ function CustomPicker({
           style={[
             styles.pickerTriggerText,
             !selected && styles.pickerPlaceholder,
-            { textAlign: isRTL ? 'right' : 'left', flex: 1 },
+            {
+              textAlign: isRTL ? 'right' : 'left',
+              flex: 1,
+              fontFamily: textFont,
+              lineHeight: isRTL ? 28 : 22,
+            },
           ]}
           numberOfLines={1}
         >
@@ -58,8 +85,17 @@ function CustomPicker({
         <Feather name="chevron-down" size={18} color={colors.light.mutedForeground} />
       </TouchableOpacity>
 
-      <Modal visible={visible} transparent animationType="fade" onRequestClose={() => setVisible(false)}>
-        <TouchableOpacity style={styles.modalOverlay} activeOpacity={1} onPress={() => setVisible(false)}>
+      <Modal
+        visible={visible}
+        transparent
+        animationType="slide"
+        onRequestClose={() => setVisible(false)}
+      >
+        <TouchableOpacity
+          style={styles.modalOverlay}
+          activeOpacity={1}
+          onPress={() => setVisible(false)}
+        >
           <View style={styles.pickerModal}>
             <View style={styles.pickerHandle} />
             <FlatList
@@ -81,7 +117,12 @@ function CustomPicker({
                     style={[
                       styles.pickerItemText,
                       item.value === value && styles.pickerItemTextSelected,
-                      { textAlign: isRTL ? 'right' : 'left', flex: 1 },
+                      {
+                        textAlign: isRTL ? 'right' : 'left',
+                        flex: 1,
+                        fontFamily: item.value === value ? boldFont : textFont,
+                        lineHeight: isRTL ? 30 : 24,
+                      },
                     ]}
                   >
                     {item.label}
@@ -102,8 +143,9 @@ function CustomPicker({
 
 export default function RegisterScreen() {
   const insets = useSafeAreaInsets();
-  const { t, isRTL, language } = useLanguage();
+  const { t, isRTL } = useLanguage();
   const btnScale = useRef(new Animated.Value(1)).current;
+  const screenFade = useRef(new Animated.Value(1)).current;
 
   const [fullName, setFullName] = useState('');
   const [phone, setPhone] = useState('');
@@ -113,6 +155,15 @@ export default function RegisterScreen() {
 
   const topPad = Platform.OS === 'web' ? 67 : insets.top;
   const botPad = Platform.OS === 'web' ? 34 : insets.bottom;
+
+  // Font helpers
+  const font400 = useRTLFont(isRTL, '400');
+  const font500 = useRTLFont(isRTL, '500');
+  const font600 = useRTLFont(isRTL, '600');
+  const font700 = useRTLFont(isRTL, '700');
+  const rtlLineHeight = isRTL ? 30 : 22;
+  const writingDir = isRTL ? ('rtl' as const) : ('ltr' as const);
+  const textAlign = isRTL ? ('right' as const) : ('left' as const);
 
   const departments: PickerItem[] = [
     { label: t('dentistry'), value: 'dentistry' },
@@ -129,6 +180,14 @@ export default function RegisterScreen() {
     { label: t('stage4'), value: 'stage4' },
     { label: t('stage5'), value: 'stage5' },
   ];
+
+  const handleBack = () => {
+    Animated.timing(screenFade, {
+      toValue: 0,
+      duration: 300,
+      useNativeDriver: true,
+    }).start(() => router.back());
+  };
 
   const handleUploadId = async () => {
     const { status } = await ImagePicker.requestMediaLibraryPermissionsAsync();
@@ -153,75 +212,128 @@ export default function RegisterScreen() {
 
   const handleRegister = () => {
     pressOut();
-    // Navigate to main app (placeholder for next step)
     Alert.alert('Success!', 'Registration complete. Welcome to AcademyStore!');
   };
 
   return (
-    <View style={styles.root}>
-      {/* Header */}
+    <Animated.View style={[styles.root, { opacity: screenFade }]}>
+      {/* ── Header ── */}
       <LinearGradient
-        colors={['#0D1560', '#1A237E']}
+        colors={['#050C2E', '#0D1560', '#1A237E']}
         style={[styles.header, { paddingTop: topPad + 8 }]}
       >
         <View style={[styles.headerInner, { flexDirection: isRTL ? 'row-reverse' : 'row' }]}>
-          <TouchableOpacity onPress={() => router.back()} style={styles.backBtn} hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}>
+          {/* Back button */}
+          <TouchableOpacity
+            onPress={handleBack}
+            style={styles.backBtn}
+            hitSlop={{ top: 12, bottom: 12, left: 12, right: 12 }}
+            activeOpacity={0.75}
+          >
             <Feather
               name={isRTL ? 'arrow-right' : 'arrow-left'}
-              size={22}
+              size={20}
               color="#fff"
             />
           </TouchableOpacity>
+
+          {/* Title block */}
           <View style={styles.headerTitleBlock}>
-            <Text style={[styles.headerTitle, { textAlign: isRTL ? 'right' : 'left' }]}>
+            <Text
+              style={[
+                styles.headerTitle,
+                {
+                  textAlign,
+                  fontFamily: font700,
+                  lineHeight: isRTL ? 34 : 28,
+                  writingDirection: writingDir,
+                },
+              ]}
+            >
               {t('createAccount')}
             </Text>
-            <Text style={[styles.headerSubtitle, { textAlign: isRTL ? 'right' : 'left' }]}>
+            <Text
+              style={[
+                styles.headerSubtitle,
+                {
+                  textAlign,
+                  fontFamily: font400,
+                  lineHeight: isRTL ? 26 : 20,
+                  writingDirection: writingDir,
+                },
+              ]}
+            >
               {t('joinAcademy')}
             </Text>
           </View>
-          {/* Step indicator */}
+
+          {/* Step badge */}
           <View style={styles.stepBadge}>
-            <Text style={styles.stepText}>1/1</Text>
+            <Text style={styles.stepText}>1 / 1</Text>
           </View>
         </View>
       </LinearGradient>
 
+      {/* ── Form ── */}
       <ScrollView
         style={styles.scroll}
         contentContainerStyle={[styles.scrollContent, { paddingBottom: botPad + 24 }]}
         showsVerticalScrollIndicator={false}
         keyboardShouldPersistTaps="handled"
       >
-        {/* Form card */}
+        {/* Card */}
         <View style={styles.card}>
           {/* Full Name */}
           <View style={styles.fieldGroup}>
-            <Text style={[styles.label, { textAlign: isRTL ? 'right' : 'left' }]}>
+            <Text
+              style={[
+                styles.label,
+                { textAlign, fontFamily: font600, lineHeight: rtlLineHeight, writingDirection: writingDir },
+              ]}
+            >
               {t('fullName')}
             </Text>
             <View style={[styles.inputWrapper, { flexDirection: isRTL ? 'row-reverse' : 'row' }]}>
               <Feather name="user" size={17} color={colors.light.primary} style={styles.inputIcon} />
               <TextInput
-                style={[styles.input, { textAlign: isRTL ? 'right' : 'left' }]}
+                style={[
+                  styles.input,
+                  {
+                    textAlign,
+                    fontFamily: font400,
+                    lineHeight: rtlLineHeight,
+                  },
+                ]}
                 placeholder={t('fullNamePlaceholder')}
                 placeholderTextColor={colors.light.mutedForeground}
                 value={fullName}
                 onChangeText={setFullName}
-                autoCapitalize="words"
+                autoCapitalize={isRTL ? 'none' : 'words'}
               />
             </View>
           </View>
 
           {/* Phone */}
           <View style={styles.fieldGroup}>
-            <Text style={[styles.label, { textAlign: isRTL ? 'right' : 'left' }]}>
+            <Text
+              style={[
+                styles.label,
+                { textAlign, fontFamily: font600, lineHeight: rtlLineHeight, writingDirection: writingDir },
+              ]}
+            >
               {t('phone')}
             </Text>
             <View style={[styles.inputWrapper, { flexDirection: isRTL ? 'row-reverse' : 'row' }]}>
               <Feather name="phone" size={17} color={colors.light.primary} style={styles.inputIcon} />
               <TextInput
-                style={[styles.input, { textAlign: isRTL ? 'right' : 'left' }]}
+                style={[
+                  styles.input,
+                  {
+                    textAlign,
+                    fontFamily: font400,
+                    lineHeight: rtlLineHeight,
+                  },
+                ]}
                 placeholder={t('phonePlaceholder')}
                 placeholderTextColor={colors.light.mutedForeground}
                 value={phone}
@@ -233,7 +345,12 @@ export default function RegisterScreen() {
 
           {/* Department */}
           <View style={styles.fieldGroup}>
-            <Text style={[styles.label, { textAlign: isRTL ? 'right' : 'left' }]}>
+            <Text
+              style={[
+                styles.label,
+                { textAlign, fontFamily: font600, lineHeight: rtlLineHeight, writingDirection: writingDir },
+              ]}
+            >
               {t('department')}
             </Text>
             <View style={styles.pickerWrapper}>
@@ -255,7 +372,12 @@ export default function RegisterScreen() {
 
           {/* Stage */}
           <View style={styles.fieldGroup}>
-            <Text style={[styles.label, { textAlign: isRTL ? 'right' : 'left' }]}>
+            <Text
+              style={[
+                styles.label,
+                { textAlign, fontFamily: font600, lineHeight: rtlLineHeight, writingDirection: writingDir },
+              ]}
+            >
               {t('stage')}
             </Text>
             <View style={styles.pickerWrapper}>
@@ -276,7 +398,7 @@ export default function RegisterScreen() {
           </View>
         </View>
 
-        {/* Student ID Upload Card */}
+        {/* ── Student ID Upload Card ── */}
         <View style={styles.uploadCard}>
           <View style={[styles.uploadHeader, { flexDirection: isRTL ? 'row-reverse' : 'row' }]}>
             <LinearGradient
@@ -285,11 +407,36 @@ export default function RegisterScreen() {
             >
               <Feather name="shield" size={18} color="#fff" />
             </LinearGradient>
-            <View style={[styles.uploadHeaderText, { marginLeft: isRTL ? 0 : 12, marginRight: isRTL ? 12 : 0 }]}>
-              <Text style={[styles.uploadTitle, { textAlign: isRTL ? 'right' : 'left' }]}>
+            <View
+              style={[
+                styles.uploadHeaderText,
+                { marginLeft: isRTL ? 0 : 12, marginRight: isRTL ? 12 : 0 },
+              ]}
+            >
+              <Text
+                style={[
+                  styles.uploadTitle,
+                  {
+                    textAlign,
+                    fontFamily: font700,
+                    lineHeight: isRTL ? 32 : 24,
+                    writingDirection: writingDir,
+                  },
+                ]}
+              >
                 {t('uploadId')}
               </Text>
-              <Text style={[styles.uploadSubtitle, { textAlign: isRTL ? 'right' : 'left' }]}>
+              <Text
+                style={[
+                  styles.uploadSubtitle,
+                  {
+                    textAlign,
+                    fontFamily: font400,
+                    lineHeight: isRTL ? 26 : 20,
+                    writingDirection: writingDir,
+                  },
+                ]}
+              >
                 {t('uploadIdSub')}
               </Text>
             </View>
@@ -302,19 +449,35 @@ export default function RegisterScreen() {
                   <View style={styles.uploadedIndicator}>
                     <Feather name="check-circle" size={36} color={colors.light.accent} />
                   </View>
-                  <Text style={styles.uploadedText}>ID Card Uploaded</Text>
-                  <Text style={styles.uploadChangeText}>{t('changeFile')}</Text>
+                  <Text style={[styles.uploadedText, { fontFamily: font700, lineHeight: isRTL ? 30 : 22 }]}>
+                    ID Card Uploaded ✓
+                  </Text>
+                  <Text style={[styles.uploadChangeText, { fontFamily: font400 }]}>
+                    {t('changeFile')}
+                  </Text>
                 </>
               ) : (
                 <>
                   <View style={styles.uploadIconRing}>
                     <Feather name="upload-cloud" size={32} color={colors.light.primary} />
                   </View>
-                  <Text style={[styles.uploadTapText, { textAlign: 'center' }]}>
+                  <Text
+                    style={[
+                      styles.uploadTapText,
+                      {
+                        textAlign: 'center',
+                        fontFamily: font600,
+                        lineHeight: isRTL ? 30 : 22,
+                        writingDirection: writingDir,
+                      },
+                    ]}
+                  >
                     {t('tapToUpload')}
                   </Text>
                   <View style={styles.discountBadge}>
-                    <Text style={styles.discountText}>5% Lifetime Discount</Text>
+                    <Text style={[styles.discountText, { fontFamily: font700 }]}>
+                      5% Lifetime Discount
+                    </Text>
                   </View>
                 </>
               )}
@@ -322,7 +485,7 @@ export default function RegisterScreen() {
           </TouchableOpacity>
         </View>
 
-        {/* Register Button */}
+        {/* ── Register Button ── */}
         <Animated.View style={{ transform: [{ scale: btnScale }] }}>
           <TouchableOpacity
             onPressIn={pressIn}
@@ -336,18 +499,45 @@ export default function RegisterScreen() {
               end={{ x: 1, y: 0 }}
               style={styles.registerBtn}
             >
-              <Feather name="user-check" size={20} color="#fff" style={{ marginRight: 10 }} />
-              <Text style={styles.registerBtnText}>{t('register')}</Text>
+              <Feather
+                name="user-check"
+                size={20}
+                color="#fff"
+                style={{ marginRight: isRTL ? 0 : 10, marginLeft: isRTL ? 10 : 0 }}
+              />
+              <Text
+                style={[
+                  styles.registerBtnText,
+                  {
+                    fontFamily: font700,
+                    lineHeight: isRTL ? 34 : 26,
+                    writingDirection: writingDir,
+                  },
+                ]}
+              >
+                {t('register')}
+              </Text>
             </LinearGradient>
           </TouchableOpacity>
         </Animated.View>
 
-        {/* Skip Button */}
-        <TouchableOpacity style={styles.skipBtn} activeOpacity={0.6}>
-          <Text style={styles.skipText}>{t('skip')}</Text>
+        {/* ── Skip Button ── */}
+        <TouchableOpacity style={styles.skipBtn} onPress={handleBack} activeOpacity={0.6}>
+          <Text
+            style={[
+              styles.skipText,
+              {
+                fontFamily: font500,
+                lineHeight: isRTL ? 30 : 22,
+                writingDirection: writingDir,
+              },
+            ]}
+          >
+            {t('skip')}
+          </Text>
         </TouchableOpacity>
       </ScrollView>
-    </View>
+    </Animated.View>
   );
 }
 
@@ -358,12 +548,12 @@ const styles = StyleSheet.create({
   },
   // Header
   header: {
-    paddingBottom: 20,
+    paddingBottom: 22,
     paddingHorizontal: 20,
     shadowColor: '#1A237E',
     shadowOffset: { width: 0, height: 4 },
-    shadowOpacity: 0.3,
-    shadowRadius: 12,
+    shadowOpacity: 0.35,
+    shadowRadius: 14,
     elevation: 10,
   },
   headerInner: {
@@ -374,43 +564,40 @@ const styles = StyleSheet.create({
     width: 40,
     height: 40,
     borderRadius: 20,
-    backgroundColor: 'rgba(255,255,255,0.15)',
+    backgroundColor: 'rgba(255,255,255,0.14)',
     alignItems: 'center',
     justifyContent: 'center',
+    borderWidth: 1,
+    borderColor: 'rgba(255,255,255,0.18)',
   },
   headerTitleBlock: {
     flex: 1,
   },
   headerTitle: {
-    fontSize: 20,
-    fontWeight: '700',
+    fontSize: 19,
     color: '#FFFFFF',
-    fontFamily: 'Inter_700Bold',
   },
   headerSubtitle: {
-    fontSize: 13,
-    color: 'rgba(255,255,255,0.65)',
-    marginTop: 2,
-    fontFamily: 'Inter_400Regular',
+    fontSize: 12.5,
+    color: 'rgba(255,255,255,0.60)',
+    marginTop: 3,
   },
   stepBadge: {
-    backgroundColor: 'rgba(0,188,212,0.3)',
+    backgroundColor: 'rgba(0,188,212,0.22)',
     borderRadius: 12,
     paddingHorizontal: 10,
     paddingVertical: 4,
     borderWidth: 1,
-    borderColor: 'rgba(0,188,212,0.5)',
+    borderColor: 'rgba(0,188,212,0.45)',
   },
   stepText: {
     color: '#00BCD4',
-    fontSize: 13,
-    fontWeight: '700',
+    fontSize: 12,
     fontFamily: 'Inter_600SemiBold',
+    fontWeight: '700',
   },
   // Scroll
-  scroll: {
-    flex: 1,
-  },
+  scroll: { flex: 1 },
   scrollContent: {
     padding: 20,
     gap: 16,
@@ -420,23 +607,18 @@ const styles = StyleSheet.create({
     backgroundColor: '#FFFFFF',
     borderRadius: 20,
     padding: 20,
-    gap: 4,
     shadowColor: '#1A237E',
     shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.08,
+    shadowOpacity: 0.07,
     shadowRadius: 12,
     elevation: 4,
   },
-  fieldGroup: {
-    marginBottom: 16,
-  },
+  fieldGroup: { marginBottom: 18 },
   label: {
     fontSize: 13,
-    fontWeight: '600',
     color: colors.light.primary,
     marginBottom: 8,
-    letterSpacing: 0.3,
-    fontFamily: 'Inter_600SemiBold',
+    letterSpacing: 0.2,
   },
   inputWrapper: {
     alignItems: 'center',
@@ -446,28 +628,22 @@ const styles = StyleSheet.create({
     borderColor: '#E8EAF6',
     overflow: 'hidden',
   },
-  inputIcon: {
-    marginHorizontal: 14,
-  },
+  inputIcon: { marginHorizontal: 14 },
   input: {
     flex: 1,
-    paddingVertical: 14,
+    paddingVertical: 13,
     paddingRight: 14,
     fontSize: 15,
     color: colors.light.foreground,
-    fontFamily: 'Inter_400Regular',
   },
   // Picker
-  pickerWrapper: {
-    position: 'relative',
-  },
+  pickerWrapper: { position: 'relative' },
   pickerIcon: {
     position: 'absolute',
     left: 14,
     top: 0,
     bottom: 0,
     zIndex: 1,
-    textAlignVertical: 'center',
     lineHeight: 50,
   },
   pickerTrigger: {
@@ -484,11 +660,8 @@ const styles = StyleSheet.create({
   pickerTriggerText: {
     fontSize: 15,
     color: colors.light.foreground,
-    fontFamily: 'Inter_400Regular',
   },
-  pickerPlaceholder: {
-    color: colors.light.mutedForeground,
-  },
+  pickerPlaceholder: { color: colors.light.mutedForeground },
   // Picker modal
   modalOverlay: {
     flex: 1,
@@ -497,14 +670,14 @@ const styles = StyleSheet.create({
   },
   pickerModal: {
     backgroundColor: '#FFFFFF',
-    borderTopLeftRadius: 24,
-    borderTopRightRadius: 24,
+    borderTopLeftRadius: 28,
+    borderTopRightRadius: 28,
     paddingTop: 12,
-    paddingBottom: 40,
-    maxHeight: 360,
+    paddingBottom: 44,
+    maxHeight: 380,
     shadowColor: '#000',
     shadowOffset: { width: 0, height: -4 },
-    shadowOpacity: 0.15,
+    shadowOpacity: 0.14,
     shadowRadius: 16,
     elevation: 20,
   },
@@ -517,25 +690,18 @@ const styles = StyleSheet.create({
     marginBottom: 16,
   },
   pickerItem: {
-    paddingVertical: 16,
+    paddingVertical: 15,
     paddingHorizontal: 24,
     alignItems: 'center',
     borderBottomWidth: 1,
     borderBottomColor: '#F3F4F6',
   },
-  pickerItemSelected: {
-    backgroundColor: '#F0F9FF',
-  },
+  pickerItemSelected: { backgroundColor: '#F0F9FF' },
   pickerItemText: {
     fontSize: 16,
     color: colors.light.foreground,
-    fontFamily: 'Inter_400Regular',
   },
-  pickerItemTextSelected: {
-    color: colors.light.accent,
-    fontWeight: '600',
-    fontFamily: 'Inter_600SemiBold',
-  },
+  pickerItemTextSelected: { color: colors.light.accent },
   // Upload card
   uploadCard: {
     backgroundColor: '#FFFFFF',
@@ -543,14 +709,13 @@ const styles = StyleSheet.create({
     padding: 20,
     shadowColor: '#1A237E',
     shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.08,
+    shadowOpacity: 0.07,
     shadowRadius: 12,
     elevation: 4,
   },
   uploadHeader: {
     alignItems: 'flex-start',
     marginBottom: 16,
-    gap: 0,
   },
   uploadIconBadge: {
     width: 44,
@@ -560,21 +725,15 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     flexShrink: 0,
   },
-  uploadHeaderText: {
-    flex: 1,
-  },
+  uploadHeaderText: { flex: 1 },
   uploadTitle: {
     fontSize: 15,
-    fontWeight: '700',
     color: colors.light.primary,
-    fontFamily: 'Inter_700Bold',
   },
   uploadSubtitle: {
     fontSize: 12,
     color: colors.light.accent,
-    marginTop: 3,
-    fontFamily: 'Inter_400Regular',
-    lineHeight: 18,
+    marginTop: 4,
   },
   uploadZone: {
     borderRadius: 16,
@@ -582,7 +741,7 @@ const styles = StyleSheet.create({
   },
   uploadDashed: {
     borderWidth: 2,
-    borderColor: '#D1E8FA',
+    borderColor: '#C7DFFB',
     borderStyle: 'dashed',
     borderRadius: 16,
     paddingVertical: 28,
@@ -602,8 +761,6 @@ const styles = StyleSheet.create({
   uploadTapText: {
     fontSize: 14,
     color: colors.light.primary,
-    fontWeight: '600',
-    fontFamily: 'Inter_600SemiBold',
   },
   discountBadge: {
     backgroundColor: '#E0F7FA',
@@ -616,8 +773,6 @@ const styles = StyleSheet.create({
   discountText: {
     fontSize: 12,
     color: '#0097A7',
-    fontWeight: '700',
-    fontFamily: 'Inter_700Bold',
     letterSpacing: 0.3,
   },
   uploadedIndicator: {
@@ -631,13 +786,10 @@ const styles = StyleSheet.create({
   uploadedText: {
     fontSize: 14,
     color: colors.light.accent,
-    fontWeight: '700',
-    fontFamily: 'Inter_700Bold',
   },
   uploadChangeText: {
     fontSize: 12,
     color: colors.light.mutedForeground,
-    fontFamily: 'Inter_400Regular',
   },
   // Buttons
   registerBtn: {
@@ -648,15 +800,13 @@ const styles = StyleSheet.create({
     paddingVertical: 17,
     shadowColor: '#00BCD4',
     shadowOffset: { width: 0, height: 6 },
-    shadowOpacity: 0.4,
+    shadowOpacity: 0.40,
     shadowRadius: 14,
     elevation: 10,
   },
   registerBtnText: {
     color: '#FFFFFF',
     fontSize: 17,
-    fontWeight: '700',
-    fontFamily: 'Inter_700Bold',
     letterSpacing: 0.4,
   },
   skipBtn: {
@@ -666,7 +816,5 @@ const styles = StyleSheet.create({
   skipText: {
     fontSize: 15,
     color: colors.light.mutedForeground,
-    fontFamily: 'Inter_500Medium',
-    fontWeight: '500',
   },
 });

@@ -12,12 +12,12 @@ import {
   useFonts as useInterFonts,
 } from '@expo-google-fonts/inter';
 import {
-  NotoSansArabic_400Regular,
-  NotoSansArabic_500Medium,
-  NotoSansArabic_600SemiBold,
-  NotoSansArabic_700Bold,
-  useFonts as useArabicFonts,
-} from '@expo-google-fonts/noto-sans-arabic';
+  Vazirmatn_400Regular,
+  Vazirmatn_500Medium,
+  Vazirmatn_600SemiBold,
+  Vazirmatn_700Bold,
+  useFonts as useVazirmatnFonts,
+} from '@expo-google-fonts/vazirmatn';
 import { Stack } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
 import { LanguageProvider } from '@/context/LanguageContext';
@@ -43,15 +43,15 @@ export default function RootLayout() {
     Inter_700Bold,
   });
 
-  const [arabicLoaded, arabicError] = useArabicFonts({
-    NotoSansArabic_400Regular,
-    NotoSansArabic_500Medium,
-    NotoSansArabic_600SemiBold,
-    NotoSansArabic_700Bold,
+  const [vazirLoaded, vazirError] = useVazirmatnFonts({
+    Vazirmatn_400Regular,
+    Vazirmatn_500Medium,
+    Vazirmatn_600SemiBold,
+    Vazirmatn_700Bold,
   });
 
-  const fontsLoaded = interLoaded && arabicLoaded;
-  const fontError = interError || arabicError;
+  const fontsLoaded = interLoaded && vazirLoaded;
+  const fontError = interError || vazirError;
 
   useEffect(() => {
     if (fontsLoaded || fontError) {

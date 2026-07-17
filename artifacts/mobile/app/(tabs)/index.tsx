@@ -319,9 +319,10 @@ const styles = StyleSheet.create({
     letterSpacing: 0.3,
   },
   greetingRTL: {
-    fontFamily: 'NotoSansArabic_600SemiBold',
+    fontFamily: 'Vazirmatn_600SemiBold',
     writingDirection: 'rtl',
     fontSize: 21,
+    lineHeight: 38,
   },
   dots: {
     flexDirection: 'row',
