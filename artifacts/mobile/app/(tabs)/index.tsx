@@ -1,4 +1,4 @@
-import React, { useRef, useEffect, useState } from 'react';
+import React, { useRef, useEffect, useState, useCallback } from 'react';
 import {
   View,
   Text,
@@ -11,7 +11,7 @@ import {
   Image,
 } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
-import { router } from 'expo-router';
+import { router, useFocusEffect } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useLanguage, Language } from '@/context/LanguageContext';
 import colors from '@/constants/colors';
@@ -59,6 +59,13 @@ export default function WelcomeScreen() {
       Animated.timing(slideUp, { toValue: 0, duration: 700, delay: 180, useNativeDriver: true }),
     ]).start();
   }, []);
+
+  // Reset screenFade every time this screen comes back into focus (e.g. returning from register)
+  useFocusEffect(
+    useCallback(() => {
+      screenFade.setValue(1);
+    }, [])
+  );
 
   // Greeting carousel — fade+slide every 2.5s
   useEffect(() => {

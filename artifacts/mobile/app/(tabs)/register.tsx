@@ -425,8 +425,7 @@ export default function RegisterScreen() {
   const insets = useSafeAreaInsets();
   const { t, isRTL } = useLanguage();
 
-  const btnScale   = useRef(new Animated.Value(1)).current;
-  const screenFade = useRef(new Animated.Value(1)).current;
+  const btnScale = useRef(new Animated.Value(1)).current;
 
   // Form state
   const [fullName,    setFullName]    = useState('');
@@ -510,11 +509,8 @@ export default function RegisterScreen() {
     setIdImage(asset.uri);
   };
 
-  // ── Navigation ──
-  const handleBack = () => {
-    Animated.timing(screenFade, { toValue: 0, duration: 300, useNativeDriver: true })
-      .start(() => router.back());
-  };
+  // ── Navigation — instant, no animation gate so it never freezes on RTL switch ──
+  const handleBack = () => router.back();
 
   // ── Register button → open OTP ──
   const pressIn  = () => Animated.spring(btnScale, { toValue: 0.96, useNativeDriver: true }).start();
@@ -543,7 +539,7 @@ export default function RegisterScreen() {
   };
 
   return (
-    <Animated.View style={[styles.root, { opacity: screenFade }]}>
+    <View style={styles.root}>
 
       {/* Toast — absolutely positioned at top */}
       <View style={{ position: 'absolute', top: topPad + 56, left: 0, right: 0, zIndex: 999 }} pointerEvents="none">
@@ -715,7 +711,7 @@ export default function RegisterScreen() {
           <Text style={[styles.skipTxt, { fontFamily: f500, lineHeight: isRTL ? 30 : 22, writingDirection: dir }]}>{t('skip')}</Text>
         </TouchableOpacity>
       </ScrollView>
-    </Animated.View>
+    </View>
   );
 }
 
