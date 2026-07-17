@@ -9,7 +9,7 @@ const translations = {
     english: 'English',
     kurdish: 'کوردی',
     arabic: 'العربية',
-    register: 'Register',
+    register: 'Create Account',
     skip: 'Skip for Now',
     fullName: 'Full Name',
     fullNamePlaceholder: 'Enter your full name',
@@ -19,10 +19,6 @@ const translations = {
     selectDepartment: 'Select Department',
     stage: 'Academic Stage',
     selectStage: 'Select Stage',
-    uploadId: 'Upload Student ID',
-    uploadIdSub: 'Verify your student ID for a lifetime 5% discount!',
-    tapToUpload: 'Tap to upload your ID card',
-    changeFile: 'Change file',
     createAccount: 'Create Your Account',
     joinAcademy: 'Join thousands of verified students',
     dentistry: 'Dentistry',
@@ -35,6 +31,12 @@ const translations = {
     stage5: 'Stage 5',
     done: 'Done',
     cancel: 'Cancel',
+    // Account type
+    accountType: 'Account Type',
+    student: 'Student',
+    teacher: 'Teacher',
+    doctor: 'Doctor',
+    regular: 'Regular',
     // OTP
     otpTitle: 'Verify Your Number',
     otpSent: 'We sent a 4-digit code to',
@@ -43,13 +45,9 @@ const translations = {
     otpInvalid: 'Invalid code. Please try again.',
     otpExpired: 'Code expired. Please resend.',
     otpSuccess: 'Verified!',
-    // Upload
-    imageOnly: 'Only student ID images are allowed (JPG/PNG)',
-    pendingNote: 'Your ID will be reviewed by an admin to activate the 5% discount.',
-    pendingBadge: 'Pending Review',
     // Success
     successTitle: 'Welcome to AcademyStore! 🎉',
-    successMsg: 'Your account is registered. ID verification is pending admin review.',
+    successMsg: 'Your account has been registered successfully.',
   },
   ku: {
     welcome: 'بەخێربێیت بۆ ئەکادیمی ستۆر',
@@ -57,7 +55,7 @@ const translations = {
     english: 'English',
     kurdish: 'کوردی',
     arabic: 'العربية',
-    register: 'تۆمارکردن',
+    register: 'دروستکردنی هەژمار',
     skip: 'تێپەڕاندن',
     fullName: 'ناوی تەواو',
     fullNamePlaceholder: 'ناوی تەواوت بنووسە',
@@ -67,10 +65,6 @@ const translations = {
     selectDepartment: 'بەشی خوێندن هەڵبژێرە',
     stage: 'قۆناغ',
     selectStage: 'قۆناغ هەڵبژێرە',
-    uploadId: 'بەرزکردنەوەی باجی زانکۆ',
-    uploadIdSub: 'باجی زانکۆکەت پشتڕاست بکەوە بۆ داشکاندنی ٥٪ بۆ هەمیشە!',
-    tapToUpload: 'بەرزکردنەوەی باجی زانکۆ',
-    changeFile: 'فایل بگۆڕە',
     createAccount: 'ئەکاونتەکەت دروست بکە',
     joinAcademy: 'بچووە ناو هەزاران خوێندکاری پشتڕاستکراو',
     dentistry: 'پزیشکی ددان',
@@ -83,6 +77,12 @@ const translations = {
     stage5: 'قۆناغی پێنجەم',
     done: 'تەواو',
     cancel: 'پاشگەزبوونەوە',
+    // Account type
+    accountType: 'جۆری هەژمار',
+    student: 'قوتابی',
+    teacher: 'مامۆستا',
+    doctor: 'دکتۆر',
+    regular: 'کەسی ئاسایی',
     // OTP
     otpTitle: 'دڵنیاکردنەوەی ژمارەکەت',
     otpSent: 'کۆدی ٤ ژمارەیی نارد بۆ',
@@ -91,13 +91,9 @@ const translations = {
     otpInvalid: 'کۆدەکە هەڵەیە. دووبارە هەوڵبدەرەوە.',
     otpExpired: 'کۆدەکە بەسەرچووە. دووبارە بنێرە.',
     otpSuccess: 'پشتڕاستکرایەوە!',
-    // Upload
-    imageOnly: 'تەنها وێنەی باجی زانکۆ ڕێگەپێدراوە (JPG/PNG)',
-    pendingNote: 'باجەکەت لەلایەن ئەدمینەوە پێداچوونەوەی بۆ دەکرێت بۆ چالاککردنی داشکاندنی ٥٪',
-    pendingBadge: 'چاوەڕوانی پێداچوونەوە',
     // Success
     successTitle: 'بەخێربێی بۆ ئەکادیمی ستۆر! 🎉',
-    successMsg: 'ئەکاونتەکەت تۆمارکرا. پشتڕاستکردنەوەی باجی زانکۆ چاوەڕوانی ئەدمینە.',
+    successMsg: 'ئەکاونتەکەت بەسەرکەوتوویی تۆمارکرا.',
   },
   ar: {
     welcome: 'أهلاً بك في أكاديمي ستور',
@@ -105,7 +101,7 @@ const translations = {
     english: 'English',
     kurdish: 'کوردی',
     arabic: 'العربية',
-    register: 'تسجيل',
+    register: 'إنشاء حساب',
     skip: 'تخطي الآن',
     fullName: 'الاسم الكامل',
     fullNamePlaceholder: 'أدخل اسمك الكامل',
@@ -115,10 +111,6 @@ const translations = {
     selectDepartment: 'اختر القسم',
     stage: 'المرحلة الدراسية',
     selectStage: 'اختر المرحلة',
-    uploadId: 'رفع هوية الطالب',
-    uploadIdSub: 'تحقق من هويتك للحصول على خصم 5٪ مدى الحياة!',
-    tapToUpload: 'اضغط لرفع هوية الطالب',
-    changeFile: 'تغيير الملف',
     createAccount: 'أنشئ حسابك',
     joinAcademy: 'انضم إلى آلاف الطلاب المعتمدين',
     dentistry: 'طب الأسنان',
@@ -131,6 +123,12 @@ const translations = {
     stage5: 'المرحلة الخامسة',
     done: 'تم',
     cancel: 'إلغاء',
+    // Account type
+    accountType: 'نوع الحساب',
+    student: 'طالب',
+    teacher: 'أستاذ',
+    doctor: 'دكتور',
+    regular: 'مستخدم عادي',
     // OTP
     otpTitle: 'تحقق من رقمك',
     otpSent: 'أرسلنا رمزاً مكوناً من 4 أرقام إلى',
@@ -139,13 +137,9 @@ const translations = {
     otpInvalid: 'الرمز غير صحيح. حاول مرة أخرى.',
     otpExpired: 'انتهت صلاحية الرمز. أعد إرساله.',
     otpSuccess: 'تم التحقق!',
-    // Upload
-    imageOnly: 'يُسمح فقط بصور هوية الطالب (JPG/PNG)',
-    pendingNote: 'ستتم مراجعة هويتك من قِبَل المشرف لتفعيل خصم 5٪',
-    pendingBadge: 'قيد المراجعة',
     // Success
     successTitle: 'مرحباً بك في أكاديمي ستور! 🎉',
-    successMsg: 'تم تسجيل حسابك. التحقق من الهوية قيد مراجعة المشرف.',
+    successMsg: 'تم تسجيل حسابك بنجاح.',
   },
 };
 
@@ -168,14 +162,10 @@ const LanguageContext = createContext<LanguageContextType>({
 export function LanguageProvider({ children }: { children: React.ReactNode }) {
   const [language, setLanguageState] = useState<Language>('en');
   const isRTL = language === 'ku' || language === 'ar';
-
-  const setLanguage = (lang: Language) => {
-    setLanguageState(lang);
-  };
-
-  const t = (key: TranslationKey): string => {
-    return (translations[language] as Record<string, string>)[key] ?? (translations.en as Record<string, string>)[key] ?? key;
-  };
+  const setLanguage = (lang: Language) => setLanguageState(lang);
+  const t = (key: TranslationKey): string =>
+    (translations[language] as Record<string, string>)[key] ??
+    (translations.en as Record<string, string>)[key] ?? key;
 
   return (
     <LanguageContext.Provider value={{ language, isRTL, setLanguage, t }}>
