@@ -35,6 +35,21 @@ const translations = {
     stage5: 'Stage 5',
     done: 'Done',
     cancel: 'Cancel',
+    // OTP
+    otpTitle: 'Verify Your Number',
+    otpSent: 'We sent a 4-digit code to',
+    otpVerify: 'Verify',
+    otpResend: 'Resend Code',
+    otpInvalid: 'Invalid code. Please try again.',
+    otpExpired: 'Code expired. Please resend.',
+    otpSuccess: 'Verified!',
+    // Upload
+    imageOnly: 'Only student ID images are allowed (JPG/PNG)',
+    pendingNote: 'Your ID will be reviewed by an admin to activate the 5% discount.',
+    pendingBadge: 'Pending Review',
+    // Success
+    successTitle: 'Welcome to AcademyStore! 🎉',
+    successMsg: 'Your account is registered. ID verification is pending admin review.',
   },
   ku: {
     welcome: 'بەخێربێیت بۆ ئەکادیمی ستۆر',
@@ -68,6 +83,21 @@ const translations = {
     stage5: 'قۆناغی پێنجەم',
     done: 'تەواو',
     cancel: 'پاشگەزبوونەوە',
+    // OTP
+    otpTitle: 'دڵنیاکردنەوەی ژمارەکەت',
+    otpSent: 'کۆدی ٤ ژمارەیی نارد بۆ',
+    otpVerify: 'پشتڕاستکردنەوە',
+    otpResend: 'کۆد دووبارە بنێرە',
+    otpInvalid: 'کۆدەکە هەڵەیە. دووبارە هەوڵبدەرەوە.',
+    otpExpired: 'کۆدەکە بەسەرچووە. دووبارە بنێرە.',
+    otpSuccess: 'پشتڕاستکرایەوە!',
+    // Upload
+    imageOnly: 'تەنها وێنەی باجی زانکۆ ڕێگەپێدراوە (JPG/PNG)',
+    pendingNote: 'باجەکەت لەلایەن ئەدمینەوە پێداچوونەوەی بۆ دەکرێت بۆ چالاککردنی داشکاندنی ٥٪',
+    pendingBadge: 'چاوەڕوانی پێداچوونەوە',
+    // Success
+    successTitle: 'بەخێربێی بۆ ئەکادیمی ستۆر! 🎉',
+    successMsg: 'ئەکاونتەکەت تۆمارکرا. پشتڕاستکردنەوەی باجی زانکۆ چاوەڕوانی ئەدمینە.',
   },
   ar: {
     welcome: 'أهلاً بك في أكاديمي ستور',
@@ -101,6 +131,21 @@ const translations = {
     stage5: 'المرحلة الخامسة',
     done: 'تم',
     cancel: 'إلغاء',
+    // OTP
+    otpTitle: 'تحقق من رقمك',
+    otpSent: 'أرسلنا رمزاً مكوناً من 4 أرقام إلى',
+    otpVerify: 'تحقق',
+    otpResend: 'إعادة إرسال الرمز',
+    otpInvalid: 'الرمز غير صحيح. حاول مرة أخرى.',
+    otpExpired: 'انتهت صلاحية الرمز. أعد إرساله.',
+    otpSuccess: 'تم التحقق!',
+    // Upload
+    imageOnly: 'يُسمح فقط بصور هوية الطالب (JPG/PNG)',
+    pendingNote: 'ستتم مراجعة هويتك من قِبَل المشرف لتفعيل خصم 5٪',
+    pendingBadge: 'قيد المراجعة',
+    // Success
+    successTitle: 'مرحباً بك في أكاديمي ستور! 🎉',
+    successMsg: 'تم تسجيل حسابك. التحقق من الهوية قيد مراجعة المشرف.',
   },
 };
 
@@ -133,7 +178,7 @@ export function LanguageProvider({ children }: { children: React.ReactNode }) {
   };
 
   return (
-    <LanguageContext.Provider value={{ language, setLanguage, isRTL, t }}>
+    <LanguageContext.Provider value={{ language, isRTL, setLanguage, t }}>
       {children}
     </LanguageContext.Provider>
   );
