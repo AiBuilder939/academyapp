@@ -47,10 +47,11 @@ function GlassLabel({ text, font, isRTL }: { text: string; font: string; isRTL: 
 
 // ─── Glass Text Input ─────────────────────────────────────────────────────────
 function GlassInput({
-  icon, value, onChange, placeholder, keyboard, isRTL, capitalize,
+  icon, value, onChange, placeholder, keyboard, isRTL, capitalize, onBlurExtra, hasError,
 }: {
   icon: string; value: string; onChange: (v: string) => void;
   placeholder: string; keyboard?: any; isRTL: boolean; capitalize?: any;
+  onBlurExtra?: () => void; hasError?: boolean;
 }) {
   const [focused, setFocused] = useState(false);
   const glowAnim = useRef(new Animated.Value(0)).current;
@@ -65,14 +66,15 @@ function GlassInput({
   const onBlur = () => {
     setFocused(false);
     Animated.timing(glowAnim, { toValue: 0, duration: 220, useNativeDriver: false }).start();
+    onBlurExtra?.();
   };
 
-  const borderColor = glowAnim.interpolate({ inputRange: [0, 1], outputRange: ['rgba(255,255,255,0.15)', 'rgba(0,188,212,0.9)'] });
-  const bg          = glowAnim.interpolate({ inputRange: [0, 1], outputRange: ['rgba(255,255,255,0.07)', 'rgba(0,188,212,0.08)'] });
+  const borderColor = glowAnim.interpolate({ inputRange: [0, 1], outputRange: [hasError ? 'rgba(255,82,82,0.7)' : 'rgba(255,255,255,0.15)', hasError ? 'rgba(255,82,82,1)' : 'rgba(0,188,212,0.9)'] });
+  const bg          = glowAnim.interpolate({ inputRange: [0, 1], outputRange: [hasError ? 'rgba(255,82,82,0.05)' : 'rgba(255,255,255,0.07)', hasError ? 'rgba(255,82,82,0.08)' : 'rgba(0,188,212,0.08)'] });
 
   return (
     <Animated.View style={[gi.wrap, { flexDirection: row as any, borderColor, backgroundColor: bg }]}>
-      <Feather name={icon as any} size={17} color={focused ? '#00BCD4' : 'rgba(255,255,255,0.45)'} style={gi.icon} />
+      <Feather name={icon as any} size={17} color={focused ? (hasError ? '#FF5252' : '#00BCD4') : (hasError ? 'rgba(255,82,82,0.7)' : 'rgba(255,255,255,0.45)')} style={gi.icon} />
       <TextInput
         style={[gi.input, { textAlign: align, fontFamily: f400, lineHeight: isRTL ? 28 : 22, color: '#fff' }]}
         value={value}
@@ -95,10 +97,11 @@ const gi = StyleSheet.create({
 
 // ─── Password Input (with show/hide eye) ──────────────────────────────────────
 function PasswordInput({
-  value, onChange, placeholder, isRTL,
+  value, onChange, placeholder, isRTL, onBlurExtra, hasError,
 }: {
   value: string; onChange: (v: string) => void;
   placeholder: string; isRTL: boolean;
+  onBlurExtra?: () => void; hasError?: boolean;
 }) {
   const [show, setShow] = useState(false);
   const [focused, setFocused] = useState(false);
@@ -113,14 +116,15 @@ function PasswordInput({
   const onBlur = () => {
     setFocused(false);
     Animated.timing(glowAnim, { toValue: 0, duration: 220, useNativeDriver: false }).start();
+    onBlurExtra?.();
   };
 
-  const borderColor = glowAnim.interpolate({ inputRange: [0, 1], outputRange: ['rgba(255,255,255,0.15)', 'rgba(0,188,212,0.9)'] });
-  const bg          = glowAnim.interpolate({ inputRange: [0, 1], outputRange: ['rgba(255,255,255,0.07)', 'rgba(0,188,212,0.08)'] });
+  const borderColor = glowAnim.interpolate({ inputRange: [0, 1], outputRange: [hasError ? 'rgba(255,82,82,0.7)' : 'rgba(255,255,255,0.15)', hasError ? 'rgba(255,82,82,1)' : 'rgba(0,188,212,0.9)'] });
+  const bg          = glowAnim.interpolate({ inputRange: [0, 1], outputRange: [hasError ? 'rgba(255,82,82,0.05)' : 'rgba(255,255,255,0.07)', hasError ? 'rgba(255,82,82,0.08)' : 'rgba(0,188,212,0.08)'] });
 
   return (
     <Animated.View style={[gi.wrap, { flexDirection: isRTL ? 'row-reverse' : 'row', borderColor, backgroundColor: bg }]}>
-      <Feather name="lock" size={17} color={focused ? '#00BCD4' : 'rgba(255,255,255,0.45)'} style={gi.icon} />
+      <Feather name="lock" size={17} color={focused ? (hasError ? '#FF5252' : '#00BCD4') : (hasError ? 'rgba(255,82,82,0.7)' : 'rgba(255,255,255,0.45)')} style={gi.icon} />
       <TextInput
         style={[gi.input, { textAlign: align, fontFamily: f400, lineHeight: isRTL ? 28 : 22, color: '#fff' }]}
         value={value}
@@ -143,8 +147,9 @@ const pw = StyleSheet.create({
 });
 
 // ─── Iraq Phone Input (+964, non-deletable prefix) ────────────────────────────
-function PhoneInput({ value, onChange, isRTL }: {
+function PhoneInput({ value, onChange, isRTL, onBlurExtra, hasError }: {
   value: string; onChange: (v: string) => void; isRTL: boolean;
+  onBlurExtra?: () => void; hasError?: boolean;
 }) {
   const [focused, setFocused] = useState(false);
   const glowAnim = useRef(new Animated.Value(0)).current;
@@ -158,10 +163,11 @@ function PhoneInput({ value, onChange, isRTL }: {
   const onBlur = () => {
     setFocused(false);
     Animated.timing(glowAnim, { toValue: 0, duration: 220, useNativeDriver: false }).start();
+    onBlurExtra?.();
   };
 
-  const borderColor = glowAnim.interpolate({ inputRange: [0, 1], outputRange: ['rgba(255,255,255,0.15)', 'rgba(0,188,212,0.9)'] });
-  const bg          = glowAnim.interpolate({ inputRange: [0, 1], outputRange: ['rgba(255,255,255,0.07)', 'rgba(0,188,212,0.08)'] });
+  const borderColor = glowAnim.interpolate({ inputRange: [0, 1], outputRange: [hasError ? 'rgba(255,82,82,0.7)' : 'rgba(255,255,255,0.15)', hasError ? 'rgba(255,82,82,1)' : 'rgba(0,188,212,0.9)'] });
+  const bg          = glowAnim.interpolate({ inputRange: [0, 1], outputRange: [hasError ? 'rgba(255,82,82,0.05)' : 'rgba(255,255,255,0.07)', hasError ? 'rgba(255,82,82,0.08)' : 'rgba(0,188,212,0.08)'] });
 
   const handleChange = (text: string) => {
     // Strip non-digits, max 9 characters
@@ -201,6 +207,16 @@ const ph = StyleSheet.create({
   divider:    { width: 1, height: 24, backgroundColor: 'rgba(255,255,255,0.2)', alignSelf: 'center', marginRight: 4 },
   input:      { flex: 1, paddingVertical: 13, paddingHorizontal: 10, paddingRight: 14, fontSize: 15 },
 });
+
+// ─── Field-level inline error ─────────────────────────────────────────────────
+function FieldError({ msg, visible, isRTL, font }: { msg: string; visible: boolean; isRTL: boolean; font: string }) {
+  if (!visible) return null;
+  return (
+    <Text style={{ fontFamily: font, fontSize: 12, color: '#FF5252', marginTop: 6, textAlign: isRTL ? 'right' : 'left', lineHeight: isRTL ? 22 : 18 }}>
+      {msg}
+    </Text>
+  );
+}
 
 // ─── Toast ────────────────────────────────────────────────────────────────────
 function Toast({ message, visible, success }: { message: string; visible: boolean; success?: boolean }) {
@@ -430,6 +446,31 @@ export default function RegisterScreen() {
   const [loginEmail,    setLoginEmail]    = useState('');
   const [loginPassword, setLoginPassword] = useState('');
 
+  // ── Touched flags (show errors only after user has left a field) ──
+  const [nameTouched,           setNameTouched]           = useState(false);
+  const [emailTouched,          setEmailTouched]          = useState(false);
+  const [passwordTouched,       setPasswordTouched]       = useState(false);
+  const [phoneTouched,          setPhoneTouched]          = useState(false);
+  const [loginEmailTouched,     setLoginEmailTouched]     = useState(false);
+  const [loginPasswordTouched,  setLoginPasswordTouched]  = useState(false);
+
+  // ── Iraqi phone validation: exactly 9 digits, starts with 77 / 75 / 78 ──
+  const validatePhone = (p: string) => {
+    if (p.length !== 9) return false;
+    const twoDigit = parseInt(p.slice(0, 2), 10);
+    return [77, 75, 78].includes(twoDigit);
+  };
+
+  // ── Validation helpers ──
+  const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+  const emailValid      = EMAIL_RE.test(email.trim());
+  const loginEmailValid = EMAIL_RE.test(loginEmail.trim());
+  const phoneValid      = validatePhone(phone);
+
+  // ── Readiness booleans (drive button enabled/disabled) ──
+  const signupReady = fullName.trim().length > 0 && emailValid && password.length >= 6 && phoneValid && !!department && !!stage;
+  const loginReady  = loginEmailValid && loginPassword.length >= 6;
+
   // Toast state
   const [toastMsg, setToastMsg] = useState('');
   const [toastOn,  setToastOn]  = useState(false);
@@ -485,25 +526,12 @@ export default function RegisterScreen() {
   const pressIn  = () => Animated.spring(btnScale, { toValue: 0.96, useNativeDriver: true }).start();
   const pressOut = () => Animated.spring(btnScale, { toValue: 1,    useNativeDriver: true }).start();
 
-  // Iraqi phone validation: exactly 9 digits, starts with 77 / 75 / 78
-  const validatePhone = (p: string) => {
-    if (p.length !== 9) return false;
-    const twoDigit = parseInt(p.slice(0, 2), 10);
-    return [77, 75, 78].includes(twoDigit);
-  };
-
   const handleSignUp = () => {
+    // Mark every field as touched so all errors surface at once
+    setNameTouched(true); setEmailTouched(true); setPasswordTouched(true); setPhoneTouched(true);
     pressOut();
     Keyboard.dismiss();
-    if (!fullName.trim())      { showToast(isRTL ? 'ناوی تەواو پێویستە' : 'Full name is required.'); return; }
-    if (!email.trim())         { showToast(isRTL ? 'ئیمەیل پێویستە' : 'Email is required.'); return; }
-    if (!password.trim())      { showToast(isRTL ? 'پاسوۆرد پێویستە' : 'Password is required.'); return; }
-    if (!validatePhone(phone)) {
-      showToast(isRTL
-        ? 'ژمارەیەکی دروست بنووسە — ٩ ژمارە، دەستپێکردن لە 77، 75، یان 78'
-        : 'Enter a valid Iraqi number — 9 digits starting with 77, 75, or 78.');
-      return;
-    }
+    if (!signupReady) return;   // inline errors already visible
     if (!department) { showToast(isRTL ? 'بەشی خوێندن هەڵبژێرە' : 'Please select a department.'); return; }
     if (!stage)      { showToast(isRTL ? 'قۆناغ هەڵبژێرە' : 'Please select a stage.'); return; }
     showToast(isRTL ? 'بەخێربێی! ئەکاونتەکەت بەسەرکەوتوویی تۆمارکرا 🎉' : 'Welcome! Your account has been created successfully 🎉', true);
@@ -511,10 +539,10 @@ export default function RegisterScreen() {
   };
 
   const handleLogin = () => {
+    setLoginEmailTouched(true); setLoginPasswordTouched(true);
     pressOut();
     Keyboard.dismiss();
-    if (!loginEmail.trim())    { showToast(isRTL ? 'ئیمەیل پێویستە' : 'Email is required.'); return; }
-    if (!loginPassword.trim()) { showToast(isRTL ? 'پاسوۆرد پێویستە' : 'Password is required.'); return; }
+    if (!loginReady) return;    // inline errors already visible
     showToast(isRTL ? 'بەخێربێی دووبارە! 👋' : 'Welcome back! 👋', true);
     setTimeout(() => router.back(), 1800);
   };
@@ -580,7 +608,13 @@ export default function RegisterScreen() {
               <View style={s.field}>
                 <GlassLabel text={t('fullName')} font={f600} isRTL={isRTL} />
                 <GlassInput icon="user" value={fullName} onChange={setFullName}
-                  placeholder={t('fullNamePlaceholder')} isRTL={isRTL} />
+                  placeholder={t('fullNamePlaceholder')} isRTL={isRTL}
+                  onBlurExtra={() => setNameTouched(true)}
+                  hasError={nameTouched && fullName.trim().length === 0} />
+                <FieldError
+                  msg={isRTL ? 'ناوی تەواو پێویستە' : 'Full name is required'}
+                  visible={nameTouched && fullName.trim().length === 0}
+                  isRTL={isRTL} font={f400} />
               </View>
 
               {/* Email */}
@@ -588,20 +622,41 @@ export default function RegisterScreen() {
                 <GlassLabel text={t('email')} font={f600} isRTL={isRTL} />
                 <GlassInput icon="mail" value={email} onChange={setEmail}
                   placeholder={t('emailPlaceholder')} keyboard="email-address"
-                  isRTL={isRTL} capitalize="none" />
+                  isRTL={isRTL} capitalize="none"
+                  onBlurExtra={() => setEmailTouched(true)}
+                  hasError={emailTouched && !emailValid} />
+                <FieldError
+                  msg={t('emailInvalid')}
+                  visible={emailTouched && !emailValid}
+                  isRTL={isRTL} font={f400} />
               </View>
 
               {/* Password */}
               <View style={s.field}>
                 <GlassLabel text={t('password')} font={f600} isRTL={isRTL} />
                 <PasswordInput value={password} onChange={setPassword}
-                  placeholder={t('passwordPlaceholder')} isRTL={isRTL} />
+                  placeholder={t('passwordPlaceholder')} isRTL={isRTL}
+                  onBlurExtra={() => setPasswordTouched(true)}
+                  hasError={passwordTouched && password.length > 0 && password.length < 6} />
+                <FieldError
+                  msg={t('passwordTooShort')}
+                  visible={passwordTouched && password.length > 0 && password.length < 6}
+                  isRTL={isRTL} font={f400} />
+                <FieldError
+                  msg={isRTL ? 'پاسوۆرد پێویستە' : 'Password is required'}
+                  visible={passwordTouched && password.length === 0}
+                  isRTL={isRTL} font={f400} />
               </View>
 
               {/* Phone */}
               <View style={s.field}>
                 <GlassLabel text={t('phone')} font={f600} isRTL={isRTL} />
-                <PhoneInput value={phone} onChange={setPhone} isRTL={isRTL} />
+                <PhoneInput value={phone} onChange={setPhone} isRTL={isRTL}
+                  onBlurExtra={() => setPhoneTouched(true)} hasError={phoneTouched && !phoneValid} />
+                <FieldError
+                  msg={t('phoneInvalid')}
+                  visible={phoneTouched && !phoneValid}
+                  isRTL={isRTL} font={f400} />
               </View>
 
               {/* Department */}
@@ -629,9 +684,11 @@ export default function RegisterScreen() {
             </View>
 
             {/* Sign Up button */}
-            <Animated.View style={{ transform: [{ scale: btnScale }] }}>
+            <Animated.View style={{ transform: [{ scale: btnScale }], opacity: signupReady ? 1 : 0.55 }}>
               <TouchableOpacity onPressIn={pressIn} onPressOut={pressOut} onPress={handleSignUp} activeOpacity={1}>
-                <LinearGradient colors={['#00BCD4', '#0097A7']} start={{ x: 0, y: 0 }} end={{ x: 1, y: 0 }} style={s.submitBtn}>
+                <LinearGradient
+                  colors={signupReady ? ['#00BCD4', '#0097A7'] : ['#4A5568', '#2D3748']}
+                  start={{ x: 0, y: 0 }} end={{ x: 1, y: 0 }} style={s.submitBtn}>
                   <Feather name="user-check" size={19} color="#fff" style={{ marginRight: isRTL ? 0 : 10, marginLeft: isRTL ? 10 : 0 }} />
                   <Text style={[s.submitBtnTxt, { fontFamily: f700, lineHeight: isRTL ? 34 : 26, writingDirection: dir }]}>
                     {t('signUpTitle')}
@@ -649,21 +706,39 @@ export default function RegisterScreen() {
                 <GlassLabel text={t('email')} font={f600} isRTL={isRTL} />
                 <GlassInput icon="mail" value={loginEmail} onChange={setLoginEmail}
                   placeholder={t('emailPlaceholder')} keyboard="email-address"
-                  isRTL={isRTL} capitalize="none" />
+                  isRTL={isRTL} capitalize="none"
+                  onBlurExtra={() => setLoginEmailTouched(true)}
+                  hasError={loginEmailTouched && !loginEmailValid} />
+                <FieldError
+                  msg={t('emailInvalid')}
+                  visible={loginEmailTouched && !loginEmailValid}
+                  isRTL={isRTL} font={f400} />
               </View>
 
               {/* Password */}
               <View style={[s.field, { marginBottom: 0 }]}>
                 <GlassLabel text={t('password')} font={f600} isRTL={isRTL} />
                 <PasswordInput value={loginPassword} onChange={setLoginPassword}
-                  placeholder={t('loginPasswordPlaceholder')} isRTL={isRTL} />
+                  placeholder={t('loginPasswordPlaceholder')} isRTL={isRTL}
+                  onBlurExtra={() => setLoginPasswordTouched(true)}
+                  hasError={loginPasswordTouched && loginPassword.length > 0 && loginPassword.length < 6} />
+                <FieldError
+                  msg={t('passwordTooShort')}
+                  visible={loginPasswordTouched && loginPassword.length > 0 && loginPassword.length < 6}
+                  isRTL={isRTL} font={f400} />
+                <FieldError
+                  msg={isRTL ? 'پاسوۆرد پێویستە' : 'Password is required'}
+                  visible={loginPasswordTouched && loginPassword.length === 0}
+                  isRTL={isRTL} font={f400} />
               </View>
             </View>
 
             {/* Log In button */}
-            <Animated.View style={{ transform: [{ scale: btnScale }] }}>
+            <Animated.View style={{ transform: [{ scale: btnScale }], opacity: loginReady ? 1 : 0.55 }}>
               <TouchableOpacity onPressIn={pressIn} onPressOut={pressOut} onPress={handleLogin} activeOpacity={1}>
-                <LinearGradient colors={['#00BCD4', '#0097A7']} start={{ x: 0, y: 0 }} end={{ x: 1, y: 0 }} style={s.submitBtn}>
+                <LinearGradient
+                  colors={loginReady ? ['#00BCD4', '#0097A7'] : ['#4A5568', '#2D3748']}
+                  start={{ x: 0, y: 0 }} end={{ x: 1, y: 0 }} style={s.submitBtn}>
                   <Feather name="log-in" size={19} color="#fff" style={{ marginRight: isRTL ? 0 : 10, marginLeft: isRTL ? 10 : 0 }} />
                   <Text style={[s.submitBtnTxt, { fontFamily: f700, lineHeight: isRTL ? 34 : 26, writingDirection: dir }]}>
                     {t('loginTitle')}

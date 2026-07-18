@@ -44,6 +44,10 @@ const translations = {
     loginPasswordPlaceholder: 'Enter your password',
     // Social
     orContinueWith: 'Or continue with',
+    // Validation
+    emailInvalid: 'Please enter a valid email address',
+    passwordTooShort: 'Password must be at least 6 characters',
+    phoneInvalid: 'Enter a valid Iraqi number — 9 digits starting with 77, 75, or 78',
     // Success / error
     successMsg: 'Your account has been registered successfully.',
     otpSuccess: 'Verified!',
@@ -90,6 +94,10 @@ const translations = {
     loginPasswordPlaceholder: 'پاسوۆردەکەت بنووسە',
     // Social
     orContinueWith: 'یاخود بەردەوامبە لەڕێگەی',
+    // Validation
+    emailInvalid: 'تکایە ئیمەیلێکی دروست بنووسە',
+    passwordTooShort: 'پاسوۆرد دەبێت کەمتر لە ٦ پیت نەبێت',
+    phoneInvalid: 'ژمارەیەکی دروست بنووسە — ٩ ژمارە، دەستپێکردن لە 77، 75، یان 78',
     // Success / error
     successMsg: 'ئەکاونتەکەت بەسەرکەوتوویی تۆمارکرا.',
     otpSuccess: 'پشتڕاستکرایەوە!',
@@ -136,6 +144,10 @@ const translations = {
     loginPasswordPlaceholder: 'أدخل كلمة المرور',
     // Social
     orContinueWith: 'أو تابع بواسطة',
+    // Validation
+    emailInvalid: 'يرجى إدخال بريد إلكتروني صحيح',
+    passwordTooShort: 'يجب أن تكون كلمة المرور 6 أحرف على الأقل',
+    phoneInvalid: 'أدخل رقماً عراقياً صحيحاً — 9 أرقام تبدأ بـ 77 أو 75 أو 78',
     // Success / error
     successMsg: 'تم تسجيل حسابك بنجاح.',
     otpSuccess: 'تم التحقق!',
