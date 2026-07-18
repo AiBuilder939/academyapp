@@ -14,7 +14,7 @@ const translations = {
     fullName: 'Full Name',
     fullNamePlaceholder: 'Enter your full name',
     phone: 'Phone Number',
-    phonePlaceholder: 'e.g. 07501234567',
+    phonePlaceholder: '770 000 0000',
     department: 'Department',
     selectDepartment: 'Select Department',
     stage: 'Academic Stage',
@@ -31,23 +31,23 @@ const translations = {
     stage5: 'Stage 5',
     done: 'Done',
     cancel: 'Cancel',
-    // Account type
-    accountType: 'Account Type',
-    student: 'Student',
-    teacher: 'Teacher',
-    doctor: 'Doctor',
-    regular: 'Regular',
-    // OTP
-    otpTitle: 'Verify Your Number',
-    otpSent: 'We sent a 4-digit code to',
-    otpVerify: 'Verify',
-    otpResend: 'Resend Code',
-    otpInvalid: 'Invalid code. Please try again.',
-    otpExpired: 'Code expired. Please resend.',
-    otpSuccess: 'Verified!',
-    // Success
-    successTitle: 'Welcome to AcademyStore! 🎉',
+    // Auth mode
+    signUpTitle: 'Sign Up',
+    loginTitle: 'Log In',
+    toggleToLogin: 'Already have an account? Log In',
+    toggleToSignUp: "Don't have an account? Sign Up",
+    // Fields
+    email: 'Email',
+    emailPlaceholder: 'Enter your email',
+    password: 'Password',
+    passwordPlaceholder: 'Create a password',
+    loginPasswordPlaceholder: 'Enter your password',
+    // Social
+    orContinueWith: 'Or continue with',
+    // Success / error
     successMsg: 'Your account has been registered successfully.',
+    otpSuccess: 'Verified!',
+    successTitle: 'Welcome to AcademyStore! 🎉',
   },
   ku: {
     welcome: 'بەخێربێیت بۆ ئەکادیمی ستۆر',
@@ -60,7 +60,7 @@ const translations = {
     fullName: 'ناوی تەواو',
     fullNamePlaceholder: 'ناوی تەواوت بنووسە',
     phone: 'ژمارەی مۆبایل',
-    phonePlaceholder: '٠٧٥٠١٢٣٤٥٦٧',
+    phonePlaceholder: '770 000 0000',
     department: 'بەشی خوێندن',
     selectDepartment: 'بەشی خوێندن هەڵبژێرە',
     stage: 'قۆناغ',
@@ -77,23 +77,23 @@ const translations = {
     stage5: 'قۆناغی پێنجەم',
     done: 'تەواو',
     cancel: 'پاشگەزبوونەوە',
-    // Account type
-    accountType: 'جۆری هەژمار',
-    student: 'قوتابی',
-    teacher: 'مامۆستا',
-    doctor: 'دکتۆر',
-    regular: 'کەسی ئاسایی',
-    // OTP
-    otpTitle: 'دڵنیاکردنەوەی ژمارەکەت',
-    otpSent: 'کۆدی ٤ ژمارەیی نارد بۆ',
-    otpVerify: 'پشتڕاستکردنەوە',
-    otpResend: 'کۆد دووبارە بنێرە',
-    otpInvalid: 'کۆدەکە هەڵەیە. دووبارە هەوڵبدەرەوە.',
-    otpExpired: 'کۆدەکە بەسەرچووە. دووبارە بنێرە.',
-    otpSuccess: 'پشتڕاستکرایەوە!',
-    // Success
-    successTitle: 'بەخێربێی بۆ ئەکادیمی ستۆر! 🎉',
+    // Auth mode
+    signUpTitle: 'تۆمارکردن',
+    loginTitle: 'چوونەژوورەوە',
+    toggleToLogin: 'پێشتر ئەکاونتت دروستکردووە؟ بچۆ ژوورەوە',
+    toggleToSignUp: 'ئەکاونتت نییە؟ تۆمار بکە',
+    // Fields
+    email: 'ئیمەیل',
+    emailPlaceholder: 'ئیمەیلەکەت بنووسە',
+    password: 'پاسوۆرد',
+    passwordPlaceholder: 'پاسوۆردێک دروست بکە',
+    loginPasswordPlaceholder: 'پاسوۆردەکەت بنووسە',
+    // Social
+    orContinueWith: 'یاخود بەردەوامبە لەڕێگەی',
+    // Success / error
     successMsg: 'ئەکاونتەکەت بەسەرکەوتوویی تۆمارکرا.',
+    otpSuccess: 'پشتڕاستکرایەوە!',
+    successTitle: 'بەخێربێی بۆ ئەکادیمی ستۆر! 🎉',
   },
   ar: {
     welcome: 'أهلاً بك في أكاديمي ستور',
@@ -106,7 +106,7 @@ const translations = {
     fullName: 'الاسم الكامل',
     fullNamePlaceholder: 'أدخل اسمك الكامل',
     phone: 'رقم الهاتف',
-    phonePlaceholder: '٠٧٥٠١٢٣٤٥٦٧',
+    phonePlaceholder: '770 000 0000',
     department: 'القسم الدراسي',
     selectDepartment: 'اختر القسم',
     stage: 'المرحلة الدراسية',
@@ -123,23 +123,23 @@ const translations = {
     stage5: 'المرحلة الخامسة',
     done: 'تم',
     cancel: 'إلغاء',
-    // Account type
-    accountType: 'نوع الحساب',
-    student: 'طالب',
-    teacher: 'أستاذ',
-    doctor: 'دكتور',
-    regular: 'مستخدم عادي',
-    // OTP
-    otpTitle: 'تحقق من رقمك',
-    otpSent: 'أرسلنا رمزاً مكوناً من 4 أرقام إلى',
-    otpVerify: 'تحقق',
-    otpResend: 'إعادة إرسال الرمز',
-    otpInvalid: 'الرمز غير صحيح. حاول مرة أخرى.',
-    otpExpired: 'انتهت صلاحية الرمز. أعد إرساله.',
-    otpSuccess: 'تم التحقق!',
-    // Success
-    successTitle: 'مرحباً بك في أكاديمي ستور! 🎉',
+    // Auth mode
+    signUpTitle: 'إنشاء حساب',
+    loginTitle: 'تسجيل الدخول',
+    toggleToLogin: 'لديك حساب بالفعل؟ سجّل الدخول',
+    toggleToSignUp: 'ليس لديك حساب؟ أنشئ واحداً',
+    // Fields
+    email: 'البريد الإلكتروني',
+    emailPlaceholder: 'أدخل بريدك الإلكتروني',
+    password: 'كلمة المرور',
+    passwordPlaceholder: 'أنشئ كلمة مرور',
+    loginPasswordPlaceholder: 'أدخل كلمة المرور',
+    // Social
+    orContinueWith: 'أو تابع بواسطة',
+    // Success / error
     successMsg: 'تم تسجيل حسابك بنجاح.',
+    otpSuccess: 'تم التحقق!',
+    successTitle: 'مرحباً بك في أكاديمي ستور! 🎉',
   },
 };
 

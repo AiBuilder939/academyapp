@@ -1,4 +1,4 @@
-import React, { useState, useRef, useEffect, useCallback } from 'react';
+import React, { useState, useRef, useCallback } from 'react';
 import {
   View,
   Text,
@@ -14,13 +14,13 @@ import {
   Easing,
 } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
-import { Feather } from '@expo/vector-icons';
+import { Feather, Ionicons } from '@expo/vector-icons';
 import { router } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useLanguage } from '@/context/LanguageContext';
 
+type Mode = 'signup' | 'login';
 type PickerItem = { label: string; value: string };
-type AccountRole = 'student' | 'teacher' | 'doctor' | 'regular';
 
 // ─── Font helper ──────────────────────────────────────────────────────────────
 function rtlFont(isRTL: boolean, w: '400' | '500' | '600' | '700' = '400') {
@@ -29,7 +29,23 @@ function rtlFont(isRTL: boolean, w: '400' | '500' | '600' | '700' = '400') {
   return { '400': 'Vazirmatn_400Regular', '500': 'Vazirmatn_500Medium', '600': 'Vazirmatn_600SemiBold', '700': 'Vazirmatn_700Bold' }[w];
 }
 
-// ─── Glass input row ──────────────────────────────────────────────────────────
+// ─── Glass Label ──────────────────────────────────────────────────────────────
+function GlassLabel({ text, font, isRTL }: { text: string; font: string; isRTL: boolean }) {
+  return (
+    <Text style={{
+      fontFamily: font,
+      fontSize: 12.5,
+      color: 'rgba(255,255,255,0.65)',
+      letterSpacing: 0.4,
+      textAlign: isRTL ? 'right' : 'left',
+      marginBottom: 8,
+    }}>
+      {text}
+    </Text>
+  );
+}
+
+// ─── Glass Text Input ─────────────────────────────────────────────────────────
 function GlassInput({
   icon, value, onChange, placeholder, keyboard, isRTL, capitalize,
 }: {
@@ -39,7 +55,7 @@ function GlassInput({
   const [focused, setFocused] = useState(false);
   const glowAnim = useRef(new Animated.Value(0)).current;
   const f400 = rtlFont(isRTL, '400')!;
-  const row  = isRTL ? 'row-reverse' : 'row';
+  const row = isRTL ? 'row-reverse' : 'row';
   const align = isRTL ? ('right' as const) : ('left' as const);
 
   const onFocus = () => {
@@ -77,254 +93,148 @@ const gi = StyleSheet.create({
   input: { flex: 1, paddingVertical: 13, paddingRight: 14, fontSize: 15 },
 });
 
-// ─── Glass label ──────────────────────────────────────────────────────────────
-function GlassLabel({ text, font, isRTL }: { text: string; font: string; isRTL: boolean }) {
+// ─── Password Input (with show/hide eye) ──────────────────────────────────────
+function PasswordInput({
+  value, onChange, placeholder, isRTL,
+}: {
+  value: string; onChange: (v: string) => void;
+  placeholder: string; isRTL: boolean;
+}) {
+  const [show, setShow] = useState(false);
+  const [focused, setFocused] = useState(false);
+  const glowAnim = useRef(new Animated.Value(0)).current;
+  const f400 = rtlFont(isRTL, '400')!;
+  const align = isRTL ? ('right' as const) : ('left' as const);
+
+  const onFocus = () => {
+    setFocused(true);
+    Animated.timing(glowAnim, { toValue: 1, duration: 220, useNativeDriver: false }).start();
+  };
+  const onBlur = () => {
+    setFocused(false);
+    Animated.timing(glowAnim, { toValue: 0, duration: 220, useNativeDriver: false }).start();
+  };
+
+  const borderColor = glowAnim.interpolate({ inputRange: [0, 1], outputRange: ['rgba(255,255,255,0.15)', 'rgba(0,188,212,0.9)'] });
+  const bg          = glowAnim.interpolate({ inputRange: [0, 1], outputRange: ['rgba(255,255,255,0.07)', 'rgba(0,188,212,0.08)'] });
+
   return (
-    <Text style={{ fontFamily: font, fontSize: 12.5, color: 'rgba(255,255,255,0.65)', letterSpacing: 0.4,
-      textAlign: isRTL ? 'right' : 'left', marginBottom: 8 }}>
-      {text}
-    </Text>
+    <Animated.View style={[gi.wrap, { flexDirection: isRTL ? 'row-reverse' : 'row', borderColor, backgroundColor: bg }]}>
+      <Feather name="lock" size={17} color={focused ? '#00BCD4' : 'rgba(255,255,255,0.45)'} style={gi.icon} />
+      <TextInput
+        style={[gi.input, { textAlign: align, fontFamily: f400, lineHeight: isRTL ? 28 : 22, color: '#fff' }]}
+        value={value}
+        onChangeText={onChange}
+        placeholder={placeholder}
+        placeholderTextColor="rgba(255,255,255,0.32)"
+        autoCapitalize="none"
+        secureTextEntry={!show}
+        onFocus={onFocus}
+        onBlur={onBlur}
+      />
+      <TouchableOpacity onPress={() => setShow(s => !s)} style={pw.eyeBtn} activeOpacity={0.7}>
+        <Feather name={show ? 'eye-off' : 'eye'} size={17} color={focused ? '#00BCD4' : 'rgba(255,255,255,0.45)'} />
+      </TouchableOpacity>
+    </Animated.View>
   );
 }
+const pw = StyleSheet.create({
+  eyeBtn: { paddingHorizontal: 14, alignSelf: 'stretch', alignItems: 'center', justifyContent: 'center' },
+});
+
+// ─── Iraq Phone Input (+964, non-deletable prefix) ────────────────────────────
+function PhoneInput({ value, onChange, isRTL }: {
+  value: string; onChange: (v: string) => void; isRTL: boolean;
+}) {
+  const [focused, setFocused] = useState(false);
+  const glowAnim = useRef(new Animated.Value(0)).current;
+  const f400 = rtlFont(isRTL, '400')!;
+  const f600 = rtlFont(isRTL, '600')!;
+
+  const onFocus = () => {
+    setFocused(true);
+    Animated.timing(glowAnim, { toValue: 1, duration: 220, useNativeDriver: false }).start();
+  };
+  const onBlur = () => {
+    setFocused(false);
+    Animated.timing(glowAnim, { toValue: 0, duration: 220, useNativeDriver: false }).start();
+  };
+
+  const borderColor = glowAnim.interpolate({ inputRange: [0, 1], outputRange: ['rgba(255,255,255,0.15)', 'rgba(0,188,212,0.9)'] });
+  const bg          = glowAnim.interpolate({ inputRange: [0, 1], outputRange: ['rgba(255,255,255,0.07)', 'rgba(0,188,212,0.08)'] });
+
+  const handleChange = (text: string) => {
+    // Strip non-digits, max 9 characters
+    const digits = text.replace(/[^0-9]/g, '').slice(0, 9);
+    onChange(digits);
+  };
+
+  return (
+    <Animated.View style={[gi.wrap, { flexDirection: 'row', borderColor, backgroundColor: bg }]}>
+      {/* Flag + country code — permanent, non-deletable */}
+      <View style={ph.prefixWrap}>
+        <Text style={ph.flag}>🇮🇶</Text>
+        <Text style={[ph.prefix, { fontFamily: f600 }]}>+964</Text>
+      </View>
+      {/* Vertical divider */}
+      <View style={ph.divider} />
+      {/* Number input */}
+      <TextInput
+        style={[ph.input, { fontFamily: f400, color: '#fff', lineHeight: isRTL ? 28 : 22 }]}
+        value={value}
+        onChangeText={handleChange}
+        placeholder="770 000 0000"
+        placeholderTextColor="rgba(255,255,255,0.32)"
+        keyboardType="number-pad"
+        autoCapitalize="none"
+        maxLength={9}
+        onFocus={onFocus}
+        onBlur={onBlur}
+      />
+    </Animated.View>
+  );
+}
+const ph = StyleSheet.create({
+  prefixWrap: { flexDirection: 'row', alignItems: 'center', paddingLeft: 14, paddingRight: 10, gap: 6, flexShrink: 0 },
+  flag:       { fontSize: 16 },
+  prefix:     { fontSize: 15, color: '#fff', letterSpacing: 0.4 },
+  divider:    { width: 1, height: 24, backgroundColor: 'rgba(255,255,255,0.2)', alignSelf: 'center', marginRight: 4 },
+  input:      { flex: 1, paddingVertical: 13, paddingHorizontal: 10, paddingRight: 14, fontSize: 15 },
+});
 
 // ─── Toast ────────────────────────────────────────────────────────────────────
-function Toast({ message, visible }: { message: string; visible: boolean }) {
+function Toast({ message, visible, success }: { message: string; visible: boolean; success?: boolean }) {
   const anim = useRef(new Animated.Value(0)).current;
-  useEffect(() => {
-    Animated.timing(anim, { toValue: visible ? 1 : 0, duration: 340, easing: Easing.out(Easing.back(1.4)), useNativeDriver: true }).start();
+  React.useEffect(() => {
+    Animated.timing(anim, {
+      toValue: visible ? 1 : 0,
+      duration: 340,
+      easing: Easing.out(Easing.back(1.4)),
+      useNativeDriver: true,
+    }).start();
   }, [visible]);
   const translateY = anim.interpolate({ inputRange: [0, 1], outputRange: [-80, 0] });
   const opacity    = anim.interpolate({ inputRange: [0, 0.4, 1], outputRange: [0, 1, 1] });
+  const gradColors: [string, string] = success
+    ? ['#00897B', '#00BCD4']
+    : ['#B71C1C', '#E53935'];
   return (
     <Animated.View style={{ position: 'absolute', top: 0, left: 16, right: 16, zIndex: 999, opacity, transform: [{ translateY }] }} pointerEvents="none">
-      <LinearGradient colors={['#B71C1C', '#E53935']} start={{ x: 0, y: 0 }} end={{ x: 1, y: 0 }}
+      <LinearGradient colors={gradColors} start={{ x: 0, y: 0 }} end={{ x: 1, y: 0 }}
         style={{ flexDirection: 'row', alignItems: 'center', gap: 10, borderRadius: 14, paddingVertical: 13, paddingHorizontal: 18 }}>
-        <Feather name="alert-circle" size={18} color="#fff" />
+        <Feather name={success ? 'check-circle' : 'alert-circle'} size={18} color="#fff" />
         <Text style={{ color: '#fff', fontSize: 13.5, fontFamily: 'Vazirmatn_500Medium', flex: 1, lineHeight: 24 }}>{message}</Text>
       </LinearGradient>
     </Animated.View>
   );
 }
 
-// ─── OTP Modal ────────────────────────────────────────────────────────────────
-const OTP_DURATION = 119;
-const DUMMY_CODE   = '1234';
-
-function OTPModal({ visible, phone, isRTL, onSuccess, onCancel }: {
-  visible: boolean; phone: string; isRTL: boolean; onSuccess: () => void; onCancel: () => void;
-}) {
-  const { t } = useLanguage();
-  const [digits,   setDigits]   = useState(['', '', '', '']);
-  const [error,    setError]    = useState('');
-  const [timeLeft, setTimeLeft] = useState(OTP_DURATION);
-  const inputRefs  = [useRef<TextInput>(null), useRef<TextInput>(null), useRef<TextInput>(null), useRef<TextInput>(null)];
-  const shakeAnim  = useRef(new Animated.Value(0)).current;
-  const scaleAnim  = useRef(new Animated.Value(0.85)).current;
-  const opacAnim   = useRef(new Animated.Value(0)).current;
-  const timerRef   = useRef<ReturnType<typeof setInterval> | null>(null);
-
-  const f400 = rtlFont(isRTL, '400')!;
-  const f600 = rtlFont(isRTL, '600')!;
-  const f700 = rtlFont(isRTL, '700')!;
-  const align = isRTL ? ('right' as const) : ('left' as const);
-  const dir   = isRTL ? ('rtl' as const) : ('ltr' as const);
-
-  useEffect(() => {
-    if (visible) {
-      setDigits(['', '', '', '']); setError(''); setTimeLeft(OTP_DURATION);
-      scaleAnim.setValue(0.85); opacAnim.setValue(0);
-      Animated.parallel([
-        Animated.spring(scaleAnim,  { toValue: 1, tension: 70, friction: 9, useNativeDriver: true }),
-        Animated.timing(opacAnim,   { toValue: 1, duration: 280, useNativeDriver: true }),
-      ]).start(() => setTimeout(() => inputRefs[0].current?.focus(), 100));
-    } else { timerRef.current && clearInterval(timerRef.current); }
-  }, [visible]);
-
-  useEffect(() => {
-    if (!visible) return;
-    timerRef.current = setInterval(() => setTimeLeft(t => { if (t <= 1) { clearInterval(timerRef.current!); return 0; } return t - 1; }), 1000);
-    return () => { timerRef.current && clearInterval(timerRef.current!); };
-  }, [visible]);
-
-  const mmss = `${String(Math.floor(timeLeft / 60)).padStart(2, '0')}:${String(timeLeft % 60).padStart(2, '0')}`;
-
-  const handleDigit = (text: string, idx: number) => {
-    const val = text.replace(/[^0-9]/g, '').slice(-1);
-    const next = [...digits]; next[idx] = val; setDigits(next); setError('');
-    if (val && idx < 3) inputRefs[idx + 1].current?.focus();
-  };
-  const handleKey = (e: any, idx: number) => {
-    if (e.nativeEvent.key === 'Backspace' && !digits[idx] && idx > 0) inputRefs[idx - 1].current?.focus();
-  };
-  const shake = () => {
-    Animated.sequence([
-      Animated.timing(shakeAnim, { toValue: 10,  duration: 55, useNativeDriver: true }),
-      Animated.timing(shakeAnim, { toValue: -10, duration: 55, useNativeDriver: true }),
-      Animated.timing(shakeAnim, { toValue: 8,   duration: 55, useNativeDriver: true }),
-      Animated.timing(shakeAnim, { toValue: -8,  duration: 55, useNativeDriver: true }),
-      Animated.timing(shakeAnim, { toValue: 0,   duration: 55, useNativeDriver: true }),
-    ]).start();
-  };
-  const handleVerify = () => {
-    Keyboard.dismiss();
-    const code = digits.join('');
-    if (code.length < 4) { setError(t('otpInvalid')); shake(); return; }
-    if (timeLeft === 0)  { setError(t('otpExpired')); shake(); return; }
-    if (code !== DUMMY_CODE) { setError(t('otpInvalid')); shake(); setDigits(['', '', '', '']); setTimeout(() => inputRefs[0].current?.focus(), 80); return; }
-    onSuccess();
-  };
-  const handleResend = () => {
-    setDigits(['', '', '', '']); setError(''); setTimeLeft(OTP_DURATION);
-    timerRef.current && clearInterval(timerRef.current);
-    timerRef.current = setInterval(() => setTimeLeft(t => { if (t <= 1) { clearInterval(timerRef.current!); return 0; } return t - 1; }), 1000);
-    setTimeout(() => inputRefs[0].current?.focus(), 80);
-  };
-
-  if (!visible) return null;
-  return (
-    <Modal visible transparent animationType="none" statusBarTranslucent onRequestClose={onCancel}>
-      <Animated.View style={[StyleSheet.absoluteFill, { backgroundColor: 'rgba(5,12,46,0.72)', opacity: opacAnim }]}>
-        <TouchableOpacity style={{ flex: 1 }} activeOpacity={1} onPress={onCancel} />
-      </Animated.View>
-      <Animated.View style={{ position: 'absolute', top: 0, bottom: 0, left: 0, right: 0, justifyContent: 'center', alignItems: 'center', paddingHorizontal: 24,
-        transform: [{ scale: scaleAnim }, { translateX: shakeAnim }], opacity: opacAnim }} pointerEvents="box-none">
-        <View style={otp.card}>
-          <LinearGradient colors={['#1A237E', '#283593']} style={otp.strip}>
-            <LinearGradient colors={['#00BCD4', '#0097A7']} style={otp.shieldGrad}>
-              <Feather name="shield" size={22} color="#fff" />
-            </LinearGradient>
-            <Text style={[otp.title, { fontFamily: f700 }]}>{t('otpTitle')}</Text>
-          </LinearGradient>
-          <View style={otp.body}>
-            <Text style={[otp.sentLine, { fontFamily: f400, textAlign: align, lineHeight: isRTL ? 26 : 20 }]}>{t('otpSent')}</Text>
-            <Text style={[otp.phone, { fontFamily: 'Inter_700Bold', textAlign: 'center' }]}>{phone || '—'}</Text>
-            <Animated.View style={[otp.digitRow, { transform: [{ translateX: shakeAnim }] }]}>
-              {digits.map((d, i) => (
-                <TextInput key={i} ref={inputRefs[i]}
-                  style={[otp.digitBox, d && otp.digitBoxFilled, error && otp.digitBoxError]}
-                  value={d} onChangeText={txt => handleDigit(txt, i)} onKeyPress={e => handleKey(e, i)}
-                  keyboardType="number-pad" maxLength={1} selectTextOnFocus textAlign="center" />
-              ))}
-            </Animated.View>
-            {!!error && <View style={otp.errRow}><Feather name="alert-circle" size={14} color="#E53935" /><Text style={[otp.errTxt, { fontFamily: f400, lineHeight: isRTL ? 26 : 18 }]}>{error}</Text></View>}
-            <View style={{ alignItems: 'center' }}>
-              {timeLeft > 0
-                ? <View style={otp.timerBadge}><Feather name="clock" size={13} color="#1A237E" /><Text style={[otp.timerTxt, { fontFamily: 'Inter_600SemiBold' }]}>{mmss}</Text></View>
-                : <TouchableOpacity onPress={handleResend} style={otp.resendBtn} activeOpacity={0.7}><Feather name="refresh-cw" size={13} color="#00BCD4" /><Text style={[otp.resendTxt, { fontFamily: f600 }]}>{t('otpResend')}</Text></TouchableOpacity>
-              }
-            </View>
-            <View style={otp.hint}><Feather name="info" size={12} color="#0097A7" /><Text style={{ fontSize: 12, color: '#0097A7', fontFamily: 'Inter_400Regular' }}>Dev: use code <Text style={{ fontFamily: 'Inter_700Bold' }}>1234</Text></Text></View>
-            <View style={otp.btnRow}>
-              <TouchableOpacity style={otp.cancelBtn} onPress={onCancel} activeOpacity={0.75}>
-                <Text style={[otp.cancelTxt, { fontFamily: f600, lineHeight: isRTL ? 28 : 20 }]}>{t('cancel')}</Text>
-              </TouchableOpacity>
-              <TouchableOpacity onPress={handleVerify} activeOpacity={0.85} style={{ flex: 1 }}>
-                <LinearGradient colors={['#00BCD4', '#0097A7']} start={{ x: 0, y: 0 }} end={{ x: 1, y: 0 }} style={otp.verifyBtn}>
-                  <Feather name="check-circle" size={16} color="#fff" />
-                  <Text style={[otp.verifyTxt, { fontFamily: f700, lineHeight: isRTL ? 30 : 22 }]}>{t('otpVerify')}</Text>
-                </LinearGradient>
-              </TouchableOpacity>
-            </View>
-          </View>
-        </View>
-      </Animated.View>
-    </Modal>
-  );
-}
-
-const otp = StyleSheet.create({
-  card:        { width: '100%', maxWidth: 380, borderRadius: 24, overflow: 'hidden', backgroundColor: '#fff', shadowColor: '#000', shadowOffset: { width: 0, height: 12 }, shadowOpacity: 0.3, shadowRadius: 24, elevation: 28 },
-  strip:       { alignItems: 'center', paddingTop: 28, paddingBottom: 24, paddingHorizontal: 20, gap: 12 },
-  shieldGrad:  { width: 52, height: 52, borderRadius: 16, alignItems: 'center', justifyContent: 'center' },
-  title:       { fontSize: 18, color: '#fff', letterSpacing: 0.3 },
-  body:        { padding: 24, gap: 12 },
-  sentLine:    { fontSize: 13.5, color: '#6B7280' },
-  phone:       { fontSize: 16, color: '#1A237E', letterSpacing: 1 },
-  digitRow:    { flexDirection: 'row', justifyContent: 'center', gap: 12, marginVertical: 6 },
-  digitBox:    { width: 58, height: 66, borderRadius: 16, borderWidth: 2, borderColor: '#E8EAF6', backgroundColor: '#F4F6FF', fontSize: 28, fontFamily: 'Inter_700Bold', color: '#1A237E', textAlign: 'center' },
-  digitBoxFilled: { borderColor: '#00BCD4', backgroundColor: '#F0FDFF' },
-  digitBoxError:  { borderColor: '#E53935', backgroundColor: '#FFF5F5' },
-  errRow:      { flexDirection: 'row', alignItems: 'center', gap: 6, justifyContent: 'center' },
-  errTxt:      { color: '#E53935', fontSize: 13 },
-  timerBadge:  { flexDirection: 'row', alignItems: 'center', gap: 6, backgroundColor: '#EEF0FF', borderRadius: 20, paddingHorizontal: 14, paddingVertical: 7 },
-  timerTxt:    { fontSize: 14, color: '#1A237E' },
-  resendBtn:   { flexDirection: 'row', alignItems: 'center', gap: 6, paddingVertical: 8 },
-  resendTxt:   { fontSize: 14, color: '#00BCD4' },
-  hint:        { flexDirection: 'row', alignItems: 'center', gap: 6, backgroundColor: '#E0F7FA', borderRadius: 10, paddingHorizontal: 12, paddingVertical: 7 },
-  btnRow:      { flexDirection: 'row', gap: 10, marginTop: 4 },
-  cancelBtn:   { flex: 1, borderRadius: 14, borderWidth: 1.5, borderColor: '#E8EAF6', paddingVertical: 14, alignItems: 'center', justifyContent: 'center', backgroundColor: '#F8F9FF' },
-  cancelTxt:   { color: '#6B7280', fontSize: 15 },
-  verifyBtn:   { flexDirection: 'row', gap: 8, alignItems: 'center', justifyContent: 'center', borderRadius: 14, paddingVertical: 14 },
-  verifyTxt:   { color: '#fff', fontSize: 15 },
-});
-
-// ─── Account Type Selector ────────────────────────────────────────────────────
-type RoleOption = { key: AccountRole; icon: string };
-const ROLES: RoleOption[] = [
-  { key: 'student', icon: 'book-open' },
-  { key: 'teacher', icon: 'users' },
-  { key: 'doctor',  icon: 'heart' },
-  { key: 'regular', icon: 'user' },
-];
-
-function RoleSelector({ value, onChange, isRTL }: {
-  value: AccountRole; onChange: (r: AccountRole) => void; isRTL: boolean;
-}) {
-  const { t } = useLanguage();
-  const f600 = rtlFont(isRTL, '600')!;
-  const f400 = rtlFont(isRTL, '400')!;
-  const scaleAnims = useRef(ROLES.map(() => new Animated.Value(1))).current;
-
-  const press = (idx: number) => {
-    Animated.spring(scaleAnims[idx], { toValue: 0.92, useNativeDriver: true, speed: 40 }).start(() =>
-      Animated.spring(scaleAnims[idx], { toValue: 1, useNativeDriver: true, speed: 30 }).start()
-    );
-  };
-
-  return (
-    <View style={{ flexDirection: isRTL ? 'row-reverse' : 'row', gap: 8 }}>
-      {ROLES.map((r, idx) => {
-        const active = r.key === value;
-        return (
-          <Animated.View key={r.key} style={[{ flex: 1 }, { transform: [{ scale: scaleAnims[idx] }] }]}>
-            <TouchableOpacity
-              onPress={() => { press(idx); onChange(r.key); }}
-              activeOpacity={0.85}
-              style={{ borderRadius: 14, overflow: 'hidden' }}
-            >
-              {active
-                ? <LinearGradient colors={['#00BCD4', '#0097A7']} style={rs.pill}>
-                    <Feather name={r.icon as any} size={16} color="#fff" />
-                    <Text style={[rs.pillTxt, { fontFamily: f600, lineHeight: isRTL ? 26 : 18, color: '#fff' }]} numberOfLines={1}>
-                      {t(r.key)}
-                    </Text>
-                  </LinearGradient>
-                : <View style={[rs.pill, rs.pillInactive]}>
-                    <Feather name={r.icon as any} size={16} color="rgba(255,255,255,0.55)" />
-                    <Text style={[rs.pillTxt, { fontFamily: f400, lineHeight: isRTL ? 26 : 18, color: 'rgba(255,255,255,0.65)' }]} numberOfLines={1}>
-                      {t(r.key)}
-                    </Text>
-                  </View>
-              }
-            </TouchableOpacity>
-          </Animated.View>
-        );
-      })}
-    </View>
-  );
-}
-const rs = StyleSheet.create({
-  pill:        { alignItems: 'center', justifyContent: 'center', paddingVertical: 11, paddingHorizontal: 4, gap: 5, borderRadius: 14 },
-  pillInactive:{ backgroundColor: 'rgba(255,255,255,0.08)', borderWidth: 1, borderColor: 'rgba(255,255,255,0.13)' },
-  pillTxt:     { fontSize: 12, textAlign: 'center' },
-});
-
-// ─── Glass Picker Trigger + Bottom Sheet ─────────────────────────────────────
+// ─── Custom Picker (glass trigger + animated bottom sheet) ────────────────────
 function CustomPicker({ value, placeholder, items, onSelect, isRTL, icon }: {
   value: string; placeholder: string; items: PickerItem[];
   onSelect: (val: string) => void; isRTL: boolean; icon: string;
 }) {
-  const [visible, setVisible] = useState(false);
+  const [visible, setVisible]   = useState(false);
   const sheetAnim   = useRef(new Animated.Value(0)).current;
   const overlayAnim = useRef(new Animated.Value(0)).current;
 
@@ -353,7 +263,6 @@ function CustomPicker({ value, placeholder, items, onSelect, isRTL, icon }: {
 
   return (
     <>
-      {/* Glass trigger */}
       <TouchableOpacity
         style={[cp.trigger, { flexDirection: row as any }, hasValue && cp.triggerActive]}
         onPress={openSheet}
@@ -371,7 +280,6 @@ function CustomPicker({ value, placeholder, items, onSelect, isRTL, icon }: {
         <Feather name="chevron-down" size={17} color={hasValue ? '#00BCD4' : 'rgba(255,255,255,0.35)'} />
       </TouchableOpacity>
 
-      {/* Bottom-sheet modal — white for legibility */}
       <Modal visible={visible} transparent statusBarTranslucent onRequestClose={() => closeSheet()}>
         <Animated.View style={[StyleSheet.absoluteFill, { backgroundColor: 'rgba(5,12,46,0.65)', opacity: overlayAnim }]}>
           <TouchableOpacity style={{ flex: 1 }} activeOpacity={1} onPress={() => closeSheet()} />
@@ -402,9 +310,11 @@ function CustomPicker({ value, placeholder, items, onSelect, isRTL, icon }: {
                     flex: 1, textAlign: align, fontFamily: sel ? tf600 : tf400, lineHeight: isRTL ? 32 : 24,
                     paddingLeft: isRTL ? 0 : (sel ? 20 : 24), paddingRight: isRTL ? (sel ? 20 : 24) : 0,
                   }]}>{item.label}</Text>
-                  {sel && <View style={[cp.checkCircle, { marginLeft: isRTL ? 0 : 16, marginRight: isRTL ? 16 : 0 }]}>
-                    <Feather name="check" size={13} color="#fff" />
-                  </View>}
+                  {sel && (
+                    <View style={[cp.checkCircle, { marginLeft: isRTL ? 0 : 16, marginRight: isRTL ? 16 : 0 }]}>
+                      <Feather name="check" size={13} color="#fff" />
+                    </View>
+                  )}
                 </TouchableOpacity>
               );
             }}
@@ -416,65 +326,133 @@ function CustomPicker({ value, placeholder, items, onSelect, isRTL, icon }: {
   );
 }
 const cp = StyleSheet.create({
-  trigger:       { alignItems: 'center', backgroundColor: 'rgba(255,255,255,0.07)', borderRadius: 14, borderWidth: 1.5, borderColor: 'rgba(255,255,255,0.15)', paddingVertical: 13, paddingHorizontal: 14, minHeight: 52 },
-  triggerActive: { borderColor: '#00BCD4', backgroundColor: 'rgba(0,188,212,0.1)' },
-  iconWrap:      { width: 30, height: 30, borderRadius: 8, backgroundColor: 'rgba(255,255,255,0.10)', alignItems: 'center', justifyContent: 'center' },
-  iconWrapActive:{ backgroundColor: 'rgba(0,188,212,0.18)' },
-  triggerTxt:    { fontSize: 15, color: '#fff' },
-  placeholderTxt:{ color: 'rgba(255,255,255,0.38)' },
-  // Sheet
-  sheet:         { position: 'absolute', bottom: 0, left: 0, right: 0, backgroundColor: '#fff', borderTopLeftRadius: 28, borderTopRightRadius: 28, paddingTop: 12, maxHeight: '72%', shadowColor: '#000', shadowOffset: { width: 0, height: -6 }, shadowOpacity: 0.18, shadowRadius: 20, elevation: 28 },
-  handle:        { width: 40, height: 4, backgroundColor: '#DDE0F0', borderRadius: 2, alignSelf: 'center', marginBottom: 18 },
-  sheetHeader:   { alignItems: 'center', paddingHorizontal: 20, marginBottom: 14 },
-  sheetBadge:    { width: 34, height: 34, borderRadius: 10, backgroundColor: '#E0F7FA', alignItems: 'center', justifyContent: 'center', flexShrink: 0 },
-  sheetTitle:    { flex: 1, fontSize: 15, color: '#1A237E' },
-  divider:       { height: 1, backgroundColor: '#F0F2FF', marginBottom: 4 },
-  option:        { alignItems: 'center', paddingVertical: 16, paddingHorizontal: 24, borderBottomWidth: 1, borderBottomColor: '#F4F6FF', overflow: 'hidden', position: 'relative' },
-  optionSel:     { backgroundColor: '#F0FDFF' },
-  optionBar:     { position: 'absolute', top: 0, bottom: 0, width: 4, borderRadius: 2 },
-  optionTxt:     { fontSize: 16, color: '#374151' },
-  optionTxtSel:  { color: '#0097A7' },
-  checkCircle:   { width: 26, height: 26, borderRadius: 13, backgroundColor: '#00BCD4', alignItems: 'center', justifyContent: 'center', flexShrink: 0 },
+  trigger:        { alignItems: 'center', backgroundColor: 'rgba(255,255,255,0.07)', borderRadius: 14, borderWidth: 1.5, borderColor: 'rgba(255,255,255,0.15)', paddingVertical: 13, paddingHorizontal: 14, minHeight: 52 },
+  triggerActive:  { borderColor: '#00BCD4', backgroundColor: 'rgba(0,188,212,0.1)' },
+  iconWrap:       { width: 30, height: 30, borderRadius: 8, backgroundColor: 'rgba(255,255,255,0.10)', alignItems: 'center', justifyContent: 'center' },
+  iconWrapActive: { backgroundColor: 'rgba(0,188,212,0.18)' },
+  triggerTxt:     { fontSize: 15, color: '#fff' },
+  placeholderTxt: { color: 'rgba(255,255,255,0.38)' },
+  sheet:          { position: 'absolute', bottom: 0, left: 0, right: 0, backgroundColor: '#fff', borderTopLeftRadius: 28, borderTopRightRadius: 28, paddingTop: 12, maxHeight: '72%', shadowColor: '#000', shadowOffset: { width: 0, height: -6 }, shadowOpacity: 0.18, shadowRadius: 20, elevation: 28 },
+  handle:         { width: 40, height: 4, backgroundColor: '#DDE0F0', borderRadius: 2, alignSelf: 'center', marginBottom: 18 },
+  sheetHeader:    { alignItems: 'center', paddingHorizontal: 20, marginBottom: 14 },
+  sheetBadge:     { width: 34, height: 34, borderRadius: 10, backgroundColor: '#E0F7FA', alignItems: 'center', justifyContent: 'center', flexShrink: 0 },
+  sheetTitle:     { flex: 1, fontSize: 15, color: '#1A237E' },
+  divider:        { height: 1, backgroundColor: '#F0F2FF', marginBottom: 4 },
+  option:         { alignItems: 'center', paddingVertical: 16, paddingHorizontal: 24, borderBottomWidth: 1, borderBottomColor: '#F4F6FF', overflow: 'hidden', position: 'relative' },
+  optionSel:      { backgroundColor: '#F0FDFF' },
+  optionBar:      { position: 'absolute', top: 0, bottom: 0, width: 4, borderRadius: 2 },
+  optionTxt:      { fontSize: 16, color: '#374151' },
+  optionTxtSel:   { color: '#0097A7' },
+  checkCircle:    { width: 26, height: 26, borderRadius: 13, backgroundColor: '#00BCD4', alignItems: 'center', justifyContent: 'center', flexShrink: 0 },
 });
 
-// ─── Registration Screen ──────────────────────────────────────────────────────
+// ─── Social Login Row ─────────────────────────────────────────────────────────
+function SocialRow({ f400, f500, isRTL }: { f400: string; f500: string; isRTL: boolean }) {
+  const { t } = useLanguage();
+  return (
+    <View style={so.wrap}>
+      {/* Divider */}
+      <View style={so.dividerRow}>
+        <View style={so.line} />
+        <Text style={[so.orTxt, { fontFamily: f400 }]}>{t('orContinueWith')}</Text>
+        <View style={so.line} />
+      </View>
+
+      {/* Round social buttons */}
+      <View style={so.btnRow}>
+        {/* Google */}
+        <TouchableOpacity activeOpacity={0.82} style={so.socialBtnOuter}>
+          <View style={[so.socialBtnInner, so.googleBtn]}>
+            <Ionicons name="logo-google" size={26} color="#EA4335" />
+          </View>
+        </TouchableOpacity>
+
+        {/* Apple */}
+        <TouchableOpacity activeOpacity={0.82} style={so.socialBtnOuter}>
+          <View style={[so.socialBtnInner, so.appleBtn]}>
+            <Ionicons name="logo-apple" size={28} color="#fff" />
+          </View>
+        </TouchableOpacity>
+      </View>
+    </View>
+  );
+}
+const so = StyleSheet.create({
+  wrap:           { gap: 20 },
+  dividerRow:     { flexDirection: 'row', alignItems: 'center', gap: 12 },
+  line:           { flex: 1, height: 1, backgroundColor: 'rgba(255,255,255,0.15)' },
+  orTxt:          { fontSize: 12.5, color: 'rgba(255,255,255,0.5)', letterSpacing: 0.3, textAlign: 'center' },
+  btnRow:         { flexDirection: 'row', justifyContent: 'center', gap: 22 },
+  socialBtnOuter: { borderRadius: 36 },
+  socialBtnInner: {
+    width: 64, height: 64, borderRadius: 32,
+    alignItems: 'center', justifyContent: 'center',
+    borderWidth: 1.5,
+  },
+  googleBtn: {
+    backgroundColor: 'rgba(255,255,255,0.96)',
+    borderColor: 'rgba(255,255,255,0.3)',
+    shadowColor: '#EA4335',
+    shadowOffset: { width: 0, height: 4 },
+    shadowOpacity: 0.22,
+    shadowRadius: 10,
+    elevation: 6,
+  },
+  appleBtn: {
+    backgroundColor: '#0D0D0D',
+    borderColor: 'rgba(255,255,255,0.2)',
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 4 },
+    shadowOpacity: 0.4,
+    shadowRadius: 10,
+    elevation: 6,
+  },
+});
+
+// ─── Main Screen ──────────────────────────────────────────────────────────────
 export default function RegisterScreen() {
   const insets = useSafeAreaInsets();
   const { t, isRTL } = useLanguage();
-  const btnScale = useRef(new Animated.Value(1)).current;
 
-  const [role,       setRole]       = useState<AccountRole>('student');
+  const [mode, setMode] = useState<Mode>('signup');
+  const fadeAnim        = useRef(new Animated.Value(1)).current;
+  const btnScale        = useRef(new Animated.Value(1)).current;
+
+  // Sign Up state
   const [fullName,   setFullName]   = useState('');
+  const [email,      setEmail]      = useState('');
+  const [password,   setPassword]   = useState('');
   const [phone,      setPhone]      = useState('');
   const [department, setDepartment] = useState('');
   const [stage,      setStage]      = useState('');
-  const [otpVisible, setOtpVisible] = useState(false);
-  const [toastMsg,   setToastMsg]   = useState('');
-  const [toastOn,    setToastOn]    = useState(false);
+
+  // Log In state
+  const [loginEmail,    setLoginEmail]    = useState('');
+  const [loginPassword, setLoginPassword] = useState('');
+
+  // Toast state
+  const [toastMsg, setToastMsg] = useState('');
+  const [toastOn,  setToastOn]  = useState(false);
+  const [toastOk,  setToastOk]  = useState(false);
   const toastTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   const topPad = Platform.OS === 'web' ? 67 : insets.top;
   const botPad = Platform.OS === 'web' ? 34 : insets.bottom;
 
-  const f400 = rtlFont(isRTL, '400')!;
-  const f500 = rtlFont(isRTL, '500')!;
-  const f600 = rtlFont(isRTL, '600')!;
-  const f700 = rtlFont(isRTL, '700')!;
-  const lh   = isRTL ? 30 : 22;
-  const dir  = isRTL ? ('rtl' as const) : ('ltr' as const);
+  const f400  = rtlFont(isRTL, '400')!;
+  const f500  = rtlFont(isRTL, '500')!;
+  const f600  = rtlFont(isRTL, '600')!;
+  const f700  = rtlFont(isRTL, '700')!;
+  const dir   = isRTL ? ('rtl' as const) : ('ltr' as const);
   const align = isRTL ? ('right' as const) : ('left' as const);
-  const row  = isRTL ? 'row-reverse' : 'row';
+  const row   = isRTL ? 'row-reverse' : 'row';
 
-  const isStudent = role === 'student';
-
-  // Departments
+  // Department / Stage data
   const departments: PickerItem[] = [
     { label: t('dentistry'),    value: 'dentistry' },
     { label: t('architecture'), value: 'architecture' },
     { label: t('civil'),        value: 'civil' },
   ];
-
-  // Stages — Dentistry = 5, others = 4; hidden when not student
   const isDentistry = department === 'dentistry';
   const allStages: PickerItem[] = [
     { label: t('stage1'), value: 'stage1' },
@@ -485,44 +463,67 @@ export default function RegisterScreen() {
   ];
   const stages = isDentistry ? allStages : allStages.slice(0, 4);
 
-  const handleRoleChange = (r: AccountRole) => {
-    setRole(r);
-    if (r !== 'student') { setDepartment(''); setStage(''); }
-  };
   const handleDeptChange = (val: string) => {
     if (val !== 'dentistry' && stage === 'stage5') setStage('');
     setDepartment(val);
   };
 
-  const showToast = useCallback((msg: string) => {
+  const showToast = useCallback((msg: string, ok = false) => {
     toastTimer.current && clearTimeout(toastTimer.current);
-    setToastMsg(msg); setToastOn(true);
+    setToastMsg(msg); setToastOn(true); setToastOk(ok);
     toastTimer.current = setTimeout(() => setToastOn(false), 3200);
   }, []);
 
-  const handleBack = () => router.back();
+  // Animated mode switch (fade out → swap state → fade in)
+  const switchMode = (next: Mode) => {
+    Animated.timing(fadeAnim, { toValue: 0, duration: 160, useNativeDriver: true }).start(() => {
+      setMode(next);
+      Animated.timing(fadeAnim, { toValue: 1, duration: 200, useNativeDriver: true }).start();
+    });
+  };
 
   const pressIn  = () => Animated.spring(btnScale, { toValue: 0.96, useNativeDriver: true }).start();
   const pressOut = () => Animated.spring(btnScale, { toValue: 1,    useNativeDriver: true }).start();
 
-  const handleRegister = () => {
-    pressOut();
-    if (!fullName.trim()) { showToast(isRTL ? 'ناوی تەواو پێویستە' : 'Full name is required.'); return; }
-    if (!phone.trim())    { showToast(isRTL ? 'ژمارەی مۆبایل پێویستە' : 'Phone number is required.'); return; }
-    if (isStudent && !department) { showToast(isRTL ? 'بەشی خوێندن هەڵبژێرە' : 'Please select a department.'); return; }
-    if (isStudent && !stage)      { showToast(isRTL ? 'قۆناغ هەڵبژێرە' : 'Please select a stage.'); return; }
-    Keyboard.dismiss();
-    setOtpVisible(true);
+  // Iraqi phone validation: exactly 9 digits, starts with 77 / 75 / 78
+  const validatePhone = (p: string) => {
+    if (p.length !== 9) return false;
+    const twoDigit = parseInt(p.slice(0, 2), 10);
+    return [77, 75, 78].includes(twoDigit);
   };
 
-  const handleOtpSuccess = () => {
-    setOtpVisible(false);
-    setTimeout(() => showToast(`${t('otpSuccess')} — ${t('successMsg')}`), 350);
+  const handleSignUp = () => {
+    pressOut();
+    Keyboard.dismiss();
+    if (!fullName.trim())      { showToast(isRTL ? 'ناوی تەواو پێویستە' : 'Full name is required.'); return; }
+    if (!email.trim())         { showToast(isRTL ? 'ئیمەیل پێویستە' : 'Email is required.'); return; }
+    if (!password.trim())      { showToast(isRTL ? 'پاسوۆرد پێویستە' : 'Password is required.'); return; }
+    if (!validatePhone(phone)) {
+      showToast(isRTL
+        ? 'ژمارەیەکی دروست بنووسە — ٩ ژمارە، دەستپێکردن لە 77، 75، یان 78'
+        : 'Enter a valid Iraqi number — 9 digits starting with 77, 75, or 78.');
+      return;
+    }
+    if (!department) { showToast(isRTL ? 'بەشی خوێندن هەڵبژێرە' : 'Please select a department.'); return; }
+    if (!stage)      { showToast(isRTL ? 'قۆناغ هەڵبژێرە' : 'Please select a stage.'); return; }
+    showToast(isRTL ? 'بەخێربێی! ئەکاونتەکەت بەسەرکەوتوویی تۆمارکرا 🎉' : 'Welcome! Your account has been created successfully 🎉', true);
+    setTimeout(() => router.back(), 1800);
   };
+
+  const handleLogin = () => {
+    pressOut();
+    Keyboard.dismiss();
+    if (!loginEmail.trim())    { showToast(isRTL ? 'ئیمەیل پێویستە' : 'Email is required.'); return; }
+    if (!loginPassword.trim()) { showToast(isRTL ? 'پاسوۆرد پێویستە' : 'Password is required.'); return; }
+    showToast(isRTL ? 'بەخێربێی دووبارە! 👋' : 'Welcome back! 👋', true);
+    setTimeout(() => router.back(), 1800);
+  };
+
+  const isSignup = mode === 'signup';
 
   return (
     <View style={{ flex: 1 }}>
-      {/* Full-screen royal blue gradient — same palette as welcome */}
+      {/* Full-screen gradient background */}
       <LinearGradient
         colors={['#050C2E', '#0D1560', '#1A237E', '#0A3080']}
         start={{ x: 0.1, y: 0 }}
@@ -534,70 +535,86 @@ export default function RegisterScreen() {
       <View style={s.blob1} />
       <View style={s.blob2} />
 
-      {/* Toast */}
+      {/* Toast notification */}
       <View style={{ position: 'absolute', top: topPad + 60, left: 0, right: 0, zIndex: 999 }} pointerEvents="none">
-        <Toast message={toastMsg} visible={toastOn} />
+        <Toast message={toastMsg} visible={toastOn} success={toastOk} />
       </View>
-
-      {/* OTP Modal */}
-      <OTPModal visible={otpVisible} phone={phone} isRTL={isRTL} onSuccess={handleOtpSuccess} onCancel={() => setOtpVisible(false)} />
 
       {/* ── Header ── */}
       <View style={[s.header, { paddingTop: topPad + 10 }]}>
+        {/* Back + Title row */}
         <View style={[s.headerRow, { flexDirection: row as any }]}>
-          <TouchableOpacity onPress={handleBack} style={s.backBtn}
+          <TouchableOpacity onPress={() => router.back()} style={s.backBtn}
             hitSlop={{ top: 12, bottom: 12, left: 12, right: 12 }} activeOpacity={0.75}>
             <Feather name={isRTL ? 'arrow-right' : 'arrow-left'} size={20} color="#fff" />
           </TouchableOpacity>
-          <Text style={[s.headerTitle, { textAlign: align, fontFamily: f700, lineHeight: isRTL ? 36 : 28, writingDirection: dir }]}>
-            {t('createAccount')}
-          </Text>
+          <Animated.Text style={[s.headerTitle, { opacity: fadeAnim, textAlign: align, fontFamily: f700, lineHeight: isRTL ? 36 : 28, writingDirection: dir }]}>
+            {isSignup ? t('signUpTitle') : t('loginTitle')}
+          </Animated.Text>
         </View>
+
+        {/* Mode toggle pill */}
+        <TouchableOpacity
+          onPress={() => switchMode(isSignup ? 'login' : 'signup')}
+          activeOpacity={0.78}
+          style={s.toggleBtn}
+        >
+          <Text style={[s.toggleTxt, { fontFamily: f400, lineHeight: isRTL ? 30 : 20, writingDirection: dir }]}>
+            {isSignup ? t('toggleToLogin') : t('toggleToSignUp')}
+          </Text>
+        </TouchableOpacity>
       </View>
 
-      {/* ── Scrollable form ── */}
-      <ScrollView
-        style={{ flex: 1 }}
+      {/* ── Animated Form Area ── */}
+      <Animated.ScrollView
+        style={[{ flex: 1 }, { opacity: fadeAnim }]}
         contentContainerStyle={[s.scrollContent, { paddingBottom: botPad + 32 }]}
         showsVerticalScrollIndicator={false}
         keyboardShouldPersistTaps="handled"
       >
+        {isSignup ? (
+          <>
+            {/* ─ Sign Up fields ─ */}
+            <View style={s.glassSection}>
+              {/* Full Name */}
+              <View style={s.field}>
+                <GlassLabel text={t('fullName')} font={f600} isRTL={isRTL} />
+                <GlassInput icon="user" value={fullName} onChange={setFullName}
+                  placeholder={t('fullNamePlaceholder')} isRTL={isRTL} />
+              </View>
 
-        {/* ── Account Type ── */}
-        <View style={s.glassSection}>
-          <GlassLabel text={t('accountType')} font={f600} isRTL={isRTL} />
-          <RoleSelector value={role} onChange={handleRoleChange} isRTL={isRTL} />
-        </View>
+              {/* Email */}
+              <View style={s.field}>
+                <GlassLabel text={t('email')} font={f600} isRTL={isRTL} />
+                <GlassInput icon="mail" value={email} onChange={setEmail}
+                  placeholder={t('emailPlaceholder')} keyboard="email-address"
+                  isRTL={isRTL} capitalize="none" />
+              </View>
 
-        {/* ── Personal Details ── */}
-        <View style={s.glassSection}>
-          {/* Full Name */}
-          <View style={s.field}>
-            <GlassLabel text={t('fullName')} font={f600} isRTL={isRTL} />
-            <GlassInput icon="user" value={fullName} onChange={setFullName}
-              placeholder={t('fullNamePlaceholder')} isRTL={isRTL} />
-          </View>
+              {/* Password */}
+              <View style={s.field}>
+                <GlassLabel text={t('password')} font={f600} isRTL={isRTL} />
+                <PasswordInput value={password} onChange={setPassword}
+                  placeholder={t('passwordPlaceholder')} isRTL={isRTL} />
+              </View>
 
-          {/* Phone */}
-          <View style={[s.field, { marginBottom: isStudent ? 18 : 0 }]}>
-            <GlassLabel text={t('phone')} font={f600} isRTL={isRTL} />
-            <GlassInput icon="phone" value={phone} onChange={setPhone}
-              placeholder={t('phonePlaceholder')} keyboard="phone-pad" isRTL={isRTL} capitalize="none" />
-          </View>
+              {/* Phone */}
+              <View style={s.field}>
+                <GlassLabel text={t('phone')} font={f600} isRTL={isRTL} />
+                <PhoneInput value={phone} onChange={setPhone} isRTL={isRTL} />
+              </View>
 
-          {/* Department + Stage — only for Students */}
-          {isStudent && (
-            <>
+              {/* Department */}
               <View style={s.field}>
                 <GlassLabel text={t('department')} font={f600} isRTL={isRTL} />
                 <CustomPicker value={department} placeholder={t('selectDepartment')}
                   items={departments} onSelect={handleDeptChange} isRTL={isRTL} icon="book-open" />
               </View>
 
+              {/* Stage */}
               <View style={[s.field, { marginBottom: 0 }]}>
                 <View style={{ flexDirection: row as any, alignItems: 'center', marginBottom: 8 }}>
-                  <Text style={{ flex: 1, fontFamily: f600, fontSize: 12.5, color: 'rgba(255,255,255,0.65)', letterSpacing: 0.4,
-                    textAlign: align }}>
+                  <Text style={{ flex: 1, fontFamily: f600, fontSize: 12.5, color: 'rgba(255,255,255,0.65)', letterSpacing: 0.4, textAlign: align }}>
                     {t('stage')}
                   </Text>
                   {isDentistry && (
@@ -609,57 +626,103 @@ export default function RegisterScreen() {
                 <CustomPicker value={stage} placeholder={t('selectStage')}
                   items={stages} onSelect={setStage} isRTL={isRTL} icon="layers" />
               </View>
-            </>
-          )}
-        </View>
+            </View>
 
-        {/* ── Register Button ── */}
-        <Animated.View style={{ transform: [{ scale: btnScale }] }}>
-          <TouchableOpacity onPressIn={pressIn} onPressOut={pressOut} onPress={handleRegister} activeOpacity={1}>
-            <LinearGradient colors={['#00BCD4', '#0097A7']} start={{ x: 0, y: 0 }} end={{ x: 1, y: 0 }} style={s.registerBtn}>
-              <Feather name="user-check" size={19} color="#fff"
-                style={{ marginRight: isRTL ? 0 : 10, marginLeft: isRTL ? 10 : 0 }} />
-              <Text style={[s.registerBtnTxt, { fontFamily: f700, lineHeight: isRTL ? 34 : 26, writingDirection: dir }]}>
-                {t('register')}
-              </Text>
-            </LinearGradient>
-          </TouchableOpacity>
-        </Animated.View>
+            {/* Sign Up button */}
+            <Animated.View style={{ transform: [{ scale: btnScale }] }}>
+              <TouchableOpacity onPressIn={pressIn} onPressOut={pressOut} onPress={handleSignUp} activeOpacity={1}>
+                <LinearGradient colors={['#00BCD4', '#0097A7']} start={{ x: 0, y: 0 }} end={{ x: 1, y: 0 }} style={s.submitBtn}>
+                  <Feather name="user-check" size={19} color="#fff" style={{ marginRight: isRTL ? 0 : 10, marginLeft: isRTL ? 10 : 0 }} />
+                  <Text style={[s.submitBtnTxt, { fontFamily: f700, lineHeight: isRTL ? 34 : 26, writingDirection: dir }]}>
+                    {t('signUpTitle')}
+                  </Text>
+                </LinearGradient>
+              </TouchableOpacity>
+            </Animated.View>
+          </>
+        ) : (
+          <>
+            {/* ─ Log In fields ─ */}
+            <View style={s.glassSection}>
+              {/* Email */}
+              <View style={s.field}>
+                <GlassLabel text={t('email')} font={f600} isRTL={isRTL} />
+                <GlassInput icon="mail" value={loginEmail} onChange={setLoginEmail}
+                  placeholder={t('emailPlaceholder')} keyboard="email-address"
+                  isRTL={isRTL} capitalize="none" />
+              </View>
 
-        {/* ── Skip ── */}
-        <TouchableOpacity style={s.skipBtn} onPress={handleBack} activeOpacity={0.6}>
+              {/* Password */}
+              <View style={[s.field, { marginBottom: 0 }]}>
+                <GlassLabel text={t('password')} font={f600} isRTL={isRTL} />
+                <PasswordInput value={loginPassword} onChange={setLoginPassword}
+                  placeholder={t('loginPasswordPlaceholder')} isRTL={isRTL} />
+              </View>
+            </View>
+
+            {/* Log In button */}
+            <Animated.View style={{ transform: [{ scale: btnScale }] }}>
+              <TouchableOpacity onPressIn={pressIn} onPressOut={pressOut} onPress={handleLogin} activeOpacity={1}>
+                <LinearGradient colors={['#00BCD4', '#0097A7']} start={{ x: 0, y: 0 }} end={{ x: 1, y: 0 }} style={s.submitBtn}>
+                  <Feather name="log-in" size={19} color="#fff" style={{ marginRight: isRTL ? 0 : 10, marginLeft: isRTL ? 10 : 0 }} />
+                  <Text style={[s.submitBtnTxt, { fontFamily: f700, lineHeight: isRTL ? 34 : 26, writingDirection: dir }]}>
+                    {t('loginTitle')}
+                  </Text>
+                </LinearGradient>
+              </TouchableOpacity>
+            </Animated.View>
+          </>
+        )}
+
+        {/* ─ Social logins — shown on both screens ─ */}
+        <SocialRow f400={f400} f500={f500} isRTL={isRTL} />
+
+        {/* Skip */}
+        <TouchableOpacity style={s.skipBtn} onPress={() => router.back()} activeOpacity={0.6}>
           <Text style={[s.skipTxt, { fontFamily: f500, lineHeight: isRTL ? 30 : 22, writingDirection: dir }]}>
             {t('skip')}
           </Text>
         </TouchableOpacity>
-      </ScrollView>
+      </Animated.ScrollView>
     </View>
   );
 }
 
 // ─── Styles ───────────────────────────────────────────────────────────────────
 const s = StyleSheet.create({
-  // Blobs
+  // Background blobs
   blob1: { position: 'absolute', width: 340, height: 340, borderRadius: 170, backgroundColor: 'rgba(0,188,212,0.08)', top: -80, right: -100 },
   blob2: { position: 'absolute', width: 280, height: 280, borderRadius: 140, backgroundColor: 'rgba(26,35,126,0.35)', bottom: 60, left: -80 },
 
   // Header
-  header:      { paddingHorizontal: 20, paddingBottom: 18 },
+  header:      { paddingHorizontal: 20, paddingBottom: 10 },
   headerRow:   { alignItems: 'center', gap: 14 },
   backBtn:     { width: 40, height: 40, borderRadius: 20, backgroundColor: 'rgba(255,255,255,0.12)', alignItems: 'center', justifyContent: 'center', borderWidth: 1, borderColor: 'rgba(255,255,255,0.18)' },
-  headerTitle: { flex: 1, fontSize: 19, color: '#fff' },
+  headerTitle: { flex: 1, fontSize: 20, color: '#fff', letterSpacing: 0.2 },
 
-  // Scroll
-  scrollContent: { paddingHorizontal: 20, paddingTop: 8, gap: 16 },
+  // Mode toggle pill
+  toggleBtn: {
+    alignSelf: 'center',
+    marginTop: 14,
+    paddingVertical: 9,
+    paddingHorizontal: 22,
+    borderRadius: 24,
+    backgroundColor: 'rgba(0,188,212,0.12)',
+    borderWidth: 1,
+    borderColor: 'rgba(0,188,212,0.35)',
+  },
+  toggleTxt: { fontSize: 13.5, color: '#4DD0E1', textAlign: 'center' },
 
-  // Glass section card
+  // Scroll form
+  scrollContent: { paddingHorizontal: 20, paddingTop: 18, gap: 16 },
+
+  // Glassmorphic card
   glassSection: {
     backgroundColor: 'rgba(255,255,255,0.07)',
     borderRadius: 22,
     borderWidth: 1,
     borderColor: 'rgba(255,255,255,0.12)',
     padding: 20,
-    // Web glass shimmer via shadow
     shadowColor: 'rgba(0,188,212,0.15)',
     shadowOffset: { width: 0, height: 4 },
     shadowOpacity: 1,
@@ -668,13 +731,13 @@ const s = StyleSheet.create({
   },
 
   field:       { marginBottom: 18 },
-
-  // Stage 5 badge
   stage5Badge: { backgroundColor: 'rgba(0,188,212,0.18)', borderRadius: 10, paddingHorizontal: 8, paddingVertical: 2, borderWidth: 1, borderColor: 'rgba(0,188,212,0.4)' },
 
-  // Buttons
-  registerBtn:    { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', borderRadius: 18, paddingVertical: 18, shadowColor: '#00BCD4', shadowOffset: { width: 0, height: 8 }, shadowOpacity: 0.45, shadowRadius: 18, elevation: 12 },
-  registerBtnTxt: { color: '#fff', fontSize: 17, letterSpacing: 0.4 },
-  skipBtn:        { alignItems: 'center', paddingVertical: 14 },
-  skipTxt:        { fontSize: 15, color: 'rgba(255,255,255,0.42)' },
+  // Submit button
+  submitBtn:    { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', borderRadius: 18, paddingVertical: 18, shadowColor: '#00BCD4', shadowOffset: { width: 0, height: 8 }, shadowOpacity: 0.45, shadowRadius: 18, elevation: 12 },
+  submitBtnTxt: { color: '#fff', fontSize: 17, letterSpacing: 0.4 },
+
+  // Skip
+  skipBtn: { alignItems: 'center', paddingVertical: 14 },
+  skipTxt: { fontSize: 15, color: 'rgba(255,255,255,0.4)' },
 });
