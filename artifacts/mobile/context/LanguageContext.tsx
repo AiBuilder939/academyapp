@@ -47,6 +47,8 @@ const translations = {
     // Validation
     emailInvalid: 'Please enter a valid email address',
     passwordTooShort: 'Password must be at least 6 characters',
+    passwordRequired: 'Password is required',
+    nameRequired: 'Full name is required',
     phoneInvalid: 'Enter a valid Iraqi number — 9 digits starting with 77, 75, or 78',
     // Success / error
     successMsg: 'Your account has been registered successfully.',
@@ -97,6 +99,8 @@ const translations = {
     // Validation
     emailInvalid: 'تکایە ئیمەیلێکی دروست بنووسە',
     passwordTooShort: 'پاسوۆرد دەبێت کەمتر لە ٦ پیت نەبێت',
+    passwordRequired: 'پاسوۆرد پێویستە',
+    nameRequired: 'ناوی تەواو پێویستە',
     phoneInvalid: 'ژمارەیەکی دروست بنووسە — ٩ ژمارە، دەستپێکردن لە 77، 75، یان 78',
     // Success / error
     successMsg: 'ئەکاونتەکەت بەسەرکەوتوویی تۆمارکرا.',
@@ -147,6 +151,8 @@ const translations = {
     // Validation
     emailInvalid: 'يرجى إدخال بريد إلكتروني صحيح',
     passwordTooShort: 'يجب أن تكون كلمة المرور 6 أحرف على الأقل',
+    passwordRequired: 'كلمة المرور مطلوبة',
+    nameRequired: 'الاسم الكامل مطلوب',
     phoneInvalid: 'أدخل رقماً عراقياً صحيحاً — 9 أرقام تبدأ بـ 77 أو 75 أو 78',
     // Success / error
     successMsg: 'تم تسجيل حسابك بنجاح.',

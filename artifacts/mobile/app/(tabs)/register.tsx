@@ -612,7 +612,7 @@ export default function RegisterScreen() {
                   onBlurExtra={() => setNameTouched(true)}
                   hasError={nameTouched && fullName.trim().length === 0} />
                 <FieldError
-                  msg={isRTL ? 'ناوی تەواو پێویستە' : 'Full name is required'}
+                  msg={t('nameRequired')}
                   visible={nameTouched && fullName.trim().length === 0}
                   isRTL={isRTL} font={f400} />
               </View>
@@ -643,7 +643,7 @@ export default function RegisterScreen() {
                   visible={passwordTouched && password.length > 0 && password.length < 6}
                   isRTL={isRTL} font={f400} />
                 <FieldError
-                  msg={isRTL ? 'پاسوۆرد پێویستە' : 'Password is required'}
+                  msg={t('passwordRequired')}
                   visible={passwordTouched && password.length === 0}
                   isRTL={isRTL} font={f400} />
               </View>
@@ -727,7 +727,7 @@ export default function RegisterScreen() {
                   visible={loginPasswordTouched && loginPassword.length > 0 && loginPassword.length < 6}
                   isRTL={isRTL} font={f400} />
                 <FieldError
-                  msg={isRTL ? 'پاسوۆرد پێویستە' : 'Password is required'}
+                  msg={t('passwordRequired')}
                   visible={loginPasswordTouched && loginPassword.length === 0}
                   isRTL={isRTL} font={f400} />
               </View>
