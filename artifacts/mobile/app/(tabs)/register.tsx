@@ -535,7 +535,7 @@ export default function RegisterScreen() {
     if (!department) { showToast(isRTL ? 'بەشی خوێندن هەڵبژێرە' : 'Please select a department.'); return; }
     if (!stage)      { showToast(isRTL ? 'قۆناغ هەڵبژێرە' : 'Please select a stage.'); return; }
     showToast(isRTL ? 'بەخێربێی! ئەکاونتەکەت بەسەرکەوتوویی تۆمارکرا 🎉' : 'Welcome! Your account has been created successfully 🎉', true);
-    setTimeout(() => router.back(), 1800);
+    setTimeout(() => router.replace({ pathname: '/(tabs)/shop', params: { name: fullName.trim(), dept: department } }), 1600);
   };
 
   const handleLogin = () => {
@@ -544,7 +544,7 @@ export default function RegisterScreen() {
     Keyboard.dismiss();
     if (!loginReady) return;    // inline errors already visible
     showToast(isRTL ? 'بەخێربێی دووبارە! 👋' : 'Welcome back! 👋', true);
-    setTimeout(() => router.back(), 1800);
+    setTimeout(() => router.replace({ pathname: '/(tabs)/shop', params: { name: loginEmail.split('@')[0], dept: '' } }), 1600);
   };
 
   const isSignup = mode === 'signup';
